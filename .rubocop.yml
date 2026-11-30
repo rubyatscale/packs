@@ -113,3 +113,10 @@ Style/AccessorGrouping:
 
 Style/NumericPredicate:
   Enabled: false
+
+RSpec/NotToNot:
+  Enabled: true
+
+Style/StringLiterals:
+  Enabled: true
+  EnforcedStyle: double_quotes

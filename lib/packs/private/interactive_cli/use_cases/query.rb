@@ -15,13 +15,13 @@ module Packs
 
           sig { override.returns(String) }
           def user_facing_name
-            'Query violations about a pack'
+            "Query violations about a pack"
           end
 
           sig { override.params(prompt: TTY::Prompt).void }
           def perform!(prompt)
-            selection = prompt.select('For one pack or all packs?', ['One pack', 'All packs'])
-            if selection == 'All packs'
+            selection = prompt.select("For one pack or all packs?", ["One pack", "All packs"])
+            if selection == "All packs"
               # Probably should just make `list_top_violations` take in an array of things
               # Better yet we might just want to replace these functions with `QueryPackwerk`
               selected_pack = nil
@@ -29,9 +29,9 @@ module Packs
               selected_pack = PackSelector.single_pack_select(prompt).name
             end
 
-            limit = prompt.ask('Specify the limit of constants to analyze', default: 10, convert: :integer)
+            limit = prompt.ask("Specify the limit of constants to analyze", default: 10, convert: :integer)
 
-            selection = prompt.select('Are you interested in dependency, privacy, or layer violations?', %w(Dependency Privacy Layer), default: 'Privacy')
+            selection = prompt.select("Are you interested in dependency, privacy, or layer violations?", %w(Dependency Privacy Layer), default: "Privacy")
 
             Packs.list_top_violations(
               type: selection.downcase,

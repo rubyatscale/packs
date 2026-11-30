@@ -2,26 +2,26 @@
 # frozen_string_literal: true
 
 # Ruby internal requires
-require 'fileutils'
+require "fileutils"
 
 # External gem requires
-require 'rainbow'
+require "rainbow"
 
 # Internal gem requires
-require 'packs-specification'
-require 'parse_packwerk'
-require 'code_teams'
-require 'code_ownership'
+require "packs-specification"
+require "parse_packwerk"
+require "code_teams"
+require "code_ownership"
 
 # Private implementation requires
-require_relative 'packs/private'
-require_relative 'packs/per_file_processor_interface'
-require_relative 'packs/rubocop_post_processor'
-require_relative 'packs/update_references_post_processor'
-require_relative 'packs/code_ownership_post_processor'
-require_relative 'packs/logging'
-require_relative 'packs/configuration'
-require_relative 'packs/cli'
+require_relative "packs/private"
+require_relative "packs/per_file_processor_interface"
+require_relative "packs/rubocop_post_processor"
+require_relative "packs/update_references_post_processor"
+require_relative "packs/code_ownership_post_processor"
+require_relative "packs/logging"
+require_relative "packs/configuration"
+require_relative "packs/cli"
 
 module Packs
   extend T::Sig
@@ -34,27 +34,27 @@ module Packs
   sig { returns(T::Boolean) }
   def self.update
     if Packs.config.use_pks
-      Private.system_with(['bin/pks', 'update'])
+      Private.system_with(["bin/pks", "update"])
     else
-      Private.system_with(['bin/packwerk', 'update-todo'])
+      Private.system_with(["bin/packwerk", "update-todo"])
     end
   end
 
   sig { returns(T::Boolean) }
   def self.validate
     if Packs.config.use_pks
-      Private.system_with(['bin/pks', 'validate'])
+      Private.system_with(["bin/pks", "validate"])
     else
-      Private.system_with(['bin/packwerk', 'validate'])
+      Private.system_with(["bin/packwerk", "validate"])
     end
   end
 
   sig { params(files: T::Array[String]).returns(T::Boolean) }
   def self.check(files)
     if Packs.config.use_pks
-      Private.system_with(['bin/pks', 'check', *files])
+      Private.system_with(["bin/pks", "check", *files])
     else
-      Private.system_with(['bin/packwerk', 'check', *files])
+      Private.system_with(["bin/packwerk", "check", *files])
     end
   end
 
@@ -95,7 +95,7 @@ module Packs
     paths_relative_to_root: [],
     per_file_processors: [Packs::RubocopPostProcessor.new, Packs::CodeOwnershipPostProcessor.new]
   )
-    Logging.section('👋 Hi!') do
+    Logging.section("👋 Hi!") do
       intro = Packs.config.user_event_logger.before_move_to_pack(pack_name)
       Logging.print_bold_green(intro)
     end
@@ -106,7 +106,7 @@ module Packs
       per_file_processors:
     )
 
-    Logging.section('Next steps') do
+    Logging.section("Next steps") do
       next_steps = Packs.config.user_event_logger.after_move_to_pack(pack_name)
       Logging.print_bold_green(next_steps)
     end
@@ -122,7 +122,7 @@ module Packs
     paths_relative_to_root: [],
     per_file_processors: [Packs::RubocopPostProcessor.new, Packs::CodeOwnershipPostProcessor.new]
   )
-    Logging.section('Making files public') do
+    Logging.section("Making files public") do
       intro = Packs.config.user_event_logger.before_make_public
       Logging.print_bold_green(intro)
     end
@@ -132,7 +132,7 @@ module Packs
       per_file_processors:
     )
 
-    Logging.section('Next steps') do
+    Logging.section("Next steps") do
       next_steps = Packs.config.user_event_logger.after_make_public
       Logging.print_bold_green(next_steps)
     end
@@ -148,7 +148,7 @@ module Packs
     pack_name:,
     dependency_name:
   )
-    Logging.section('Adding a dependency') do
+    Logging.section("Adding a dependency") do
       intro = Packs.config.user_event_logger.before_add_dependency(pack_name)
       Logging.print_bold_green(intro)
     end
@@ -158,7 +158,7 @@ module Packs
       dependency_name:
     )
 
-    Logging.section('Next steps') do
+    Logging.section("Next steps") do
       next_steps = Packs.config.user_event_logger.after_add_dependency(pack_name)
       Logging.print_bold_green(next_steps)
     end
@@ -176,7 +176,7 @@ module Packs
     parent_name:,
     per_file_processors: [Packs::RubocopPostProcessor.new, Packs::CodeOwnershipPostProcessor.new]
   )
-    Logging.section('👋 Hi!') do
+    Logging.section("👋 Hi!") do
       intro = Packs.config.user_event_logger.before_move_to_parent(pack_name)
       Logging.print_bold_green(intro)
     end
@@ -187,7 +187,7 @@ module Packs
       per_file_processors:
     )
 
-    Logging.section('Next steps') do
+    Logging.section("Next steps") do
       next_steps = Packs.config.user_event_logger.after_move_to_parent(pack_name)
 
       Logging.print_bold_green(next_steps)
@@ -206,7 +206,7 @@ module Packs
     destination:,
     per_file_processors: [Packs::RubocopPostProcessor.new, Packs::CodeOwnershipPostProcessor.new]
   )
-    Logging.section('👋 Hi!') do
+    Logging.section("👋 Hi!") do
       intro = Packs.config.user_event_logger.before_move_to_folder(pack_name)
       Logging.print_bold_green(intro)
     end
@@ -217,7 +217,7 @@ module Packs
       per_file_processors:
     )
 
-    Logging.section('Next steps') do
+    Logging.section("Next steps") do
       next_steps = Packs.config.user_event_logger.after_move_to_folder(pack_name)
 
       Logging.print_bold_green(next_steps)

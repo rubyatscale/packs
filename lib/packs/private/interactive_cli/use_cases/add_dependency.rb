@@ -12,7 +12,7 @@ module Packs
 
           sig { override.params(prompt: TTY::Prompt).void }
           def perform!(prompt)
-            dependent_pack = PackSelector.single_pack_select(prompt, question_text: 'Please select the pack you are adding a dependency to.')
+            dependent_pack = PackSelector.single_pack_select(prompt, question_text: "Please select the pack you are adding a dependency to.")
             dependency_pack = PackSelector.single_pack_select(prompt, question_text: "Please select the pack that #{dependent_pack.name} should depend on.")
             Packs.add_dependency!(
               pack_name: dependent_pack.name,
@@ -22,7 +22,7 @@ module Packs
 
           sig { override.returns(String) }
           def user_facing_name
-            'Add a dependency'
+            "Add a dependency"
           end
         end
       end

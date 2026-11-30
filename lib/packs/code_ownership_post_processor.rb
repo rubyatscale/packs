@@ -17,7 +17,7 @@ module Packs
       relative_path_to_origin = file_move_operation.origin_pathname
       relative_path_to_destination = file_move_operation.destination_pathname
 
-      code_owners_allow_list_file = Pathname.new('config/code_ownership.yml')
+      code_owners_allow_list_file = Pathname.new("config/code_ownership.yml")
       return if !code_owners_allow_list_file.exist?
 
       Packs.replace_in_file(
@@ -31,7 +31,7 @@ module Packs
       if team
         @teams << team.name
       else
-        @teams << 'Unknown'
+        @teams << "Unknown"
       end
 
       pack = Packs.find(file_move_operation.destination_pack.name)
@@ -44,13 +44,13 @@ module Packs
     sig { override.params(file_move_operations: T::Array[Private::FileMoveOperation]).void }
     def after_move_files!(file_move_operations)
       if @teams.any?
-        Logging.section('Code Ownership') do
-          Logging.print('This section contains info about the current ownership distribution of the moved files.')
+        Logging.section("Code Ownership") do
+          Logging.print("This section contains info about the current ownership distribution of the moved files.")
           @teams.group_by { |team| team }.sort_by { |_team, instances| -instances.count }.each do |team, instances|
             Logging.print "  #{team} - #{instances.count} files"
           end
           if @did_move_files
-            Logging.print 'Since the destination package has package-based ownership, file-annotations were removed from moved files.'
+            Logging.print "Since the destination package has package-based ownership, file-annotations were removed from moved files."
           end
         end
       end

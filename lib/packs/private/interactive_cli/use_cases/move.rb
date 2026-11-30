@@ -12,7 +12,7 @@ module Packs
 
           sig { override.params(prompt: TTY::Prompt).void }
           def perform!(prompt)
-            pack = PackSelector.single_pack_select(prompt, question_text: 'Please select a destination pack')
+            pack = PackSelector.single_pack_select(prompt, question_text: "Please select a destination pack")
             paths_relative_to_root = FileSelector.select(prompt)
 
             Packs.move_to_pack!(
@@ -24,7 +24,7 @@ module Packs
 
           sig { override.returns(String) }
           def user_facing_name
-            'Move files'
+            "Move files"
           end
         end
       end

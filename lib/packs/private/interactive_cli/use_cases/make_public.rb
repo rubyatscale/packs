@@ -12,7 +12,7 @@ module Packs
 
           sig { override.returns(String) }
           def user_facing_name
-            'Make files or directories public'
+            "Make files or directories public"
           end
 
           sig { override.params(prompt: TTY::Prompt).void }

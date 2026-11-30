@@ -17,7 +17,7 @@ module Packs
 
           sig { override.returns(String) }
           def user_facing_name
-            'Lint .package_todo.yml files'
+            "Lint .package_todo.yml files"
           end
         end
       end

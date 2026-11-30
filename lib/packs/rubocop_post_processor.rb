@@ -13,7 +13,7 @@ module Packs
       relative_path_to_origin = file_move_operation.origin_pathname
       relative_path_to_destination = file_move_operation.destination_pathname
 
-      rubocop_todo = Pathname.new('.rubocop_todo.yml')
+      rubocop_todo = Pathname.new(".rubocop_todo.yml")
       if rubocop_todo.exist?
         Packs.replace_in_file(
           file: rubocop_todo.to_s,
@@ -25,7 +25,7 @@ module Packs
 
     sig { returns(T::Boolean) }
     def rubocop_enabled?
-      Pathname.new('.rubocop.yml').exist?
+      Pathname.new(".rubocop.yml").exist?
     end
   end
 end

@@ -3,7 +3,7 @@
 
 RSpec.describe Packs, :skip_chdir_to_tmpdir do
   let(:readme) do
-    Pathname.new('README.md')
+    Pathname.new("README.md")
   end
 
   let(:actual_content) { readme.read }
@@ -33,12 +33,12 @@ RSpec.describe Packs, :skip_chdir_to_tmpdir do
     new_content
   end
 
-  describe 'CLI Documentation' do
-    it 'is up to date' do
-      if ENV['OVERWRITE']
+  describe "CLI Documentation" do
+    it "is up to date" do
+      if ENV["OVERWRITE"]
         readme.write(expected_content)
       else
-        expect(actual_content).to eq(expected_content), 'README.md is out of date. Use OVERWRITE=1 bundle exec rspec'
+        expect(actual_content).to eq(expected_content), "README.md is out of date. Use OVERWRITE=1 bundle exec rspec"
       end
     end
   end

@@ -12,7 +12,7 @@ module Packs
 
           sig { override.returns(String) }
           def user_facing_name
-            'Run bin/packwerk update'
+            "Run bin/packwerk update"
           end
 
           sig { override.params(prompt: TTY::Prompt).void }
