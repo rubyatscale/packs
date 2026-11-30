@@ -173,7 +173,7 @@ module Packs
 
     sig { returns(String) }
     def documentation_link
-      'https://github.com/rubyatscale/packs#readme'
+      "https://github.com/rubyatscale/packs#readme"
     end
   end
 end

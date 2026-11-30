@@ -1,7 +1,7 @@
 # typed: strict
 # frozen_string_literal: true
 
-require 'rainbow'
+require "rainbow"
 
 module Packs
   module Logging
@@ -27,7 +27,7 @@ module Packs
 
     sig { void }
     def self.print_divider
-      out '=' * 100
+      out "=" * 100
     end
 
     sig { params(str: String).void }

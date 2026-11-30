@@ -12,7 +12,7 @@ module Packs
 
           sig { override.returns(String) }
           def user_facing_name
-            'Rename a pack'
+            "Rename a pack"
           end
 
           sig { override.params(prompt: TTY::Prompt).void }

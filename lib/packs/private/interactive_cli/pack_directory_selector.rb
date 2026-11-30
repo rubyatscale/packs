@@ -8,7 +8,7 @@ module Packs
         extend T::Sig
 
         sig { params(prompt: TTY::Prompt, question_text: String).returns(String) }
-        def self.select(prompt, question_text: 'Select a directory')
+        def self.select(prompt, question_text: "Select a directory")
           directories = T.let([], T::Array[String])
 
           Packs::Specification.config.pack_paths.each do |path|

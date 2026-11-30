@@ -1,14 +1,14 @@
 # typed: false
 # frozen_string_literal: true
 
-require 'packs'
+require "packs"
 # This require should eventually be done in packs/rspec/support, since it's needed to load the Dir.mktmpdir method
-require 'tmpdir'
-require 'packs/rspec/support'
+require "tmpdir"
+require "packs/rspec/support"
 
 RSpec.configure do |config|
   # Enable flags like --only-failures and --next-failure
-  config.example_status_persistence_file_path = '.rspec_status'
+  config.example_status_persistence_file_path = ".rspec_status"
 
   # Disable RSpec exposing methods globally on `Module` and `main`
   config.disable_monkey_patching!
@@ -57,7 +57,7 @@ def write_package_yml(
   config: {}
 )
   if owner
-    config = config.merge('owner' => owner)
+    config = config.merge("owner" => owner)
   end
 
   package = ParsePackwerk::Package.new(

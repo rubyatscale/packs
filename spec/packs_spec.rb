@@ -15,7 +15,7 @@ RSpec.describe Packs do
   end
 
   def write_codeownership_config
-    write_file('config/code_ownership.yml', <<~CONTENTS)
+    write_file("config/code_ownership.yml", <<~CONTENTS)
       owned_globs:
         - '{app,components,config,frontend,lib,packs,spec}/**/*.{rb,rake,js,jsx,ts,tsx}'
       unowned_globs:
@@ -28,39 +28,39 @@ RSpec.describe Packs do
     Packs.bust_cache!
     CodeTeams.bust_caches!
     # Always add the root package for every spec
-    write_package_yml('.')
+    write_package_yml(".")
     allow(Packs::Logging).to receive(:out)
     allow(Packs::Logging).to receive(:print)
   end
 
-  describe '.create_pack!' do
+  describe ".create_pack!" do
     before do
-      write_file('packwerk.yml', <<~YML)
+      write_file("packwerk.yml", <<~YML)
         require:
           - packwerk/privacy/checker
       YML
     end
 
-    context 'layer extension is enabled' do
+    context "layer extension is enabled" do
       before do
-        write_file('packwerk.yml', <<~YML)
+        write_file("packwerk.yml", <<~YML)
           require:
             - packwerk/layer/checker
         YML
       end
 
-      it 'creates a package.yml correctly' do
+      it "creates a package.yml correctly" do
         write_codeownership_config
 
-        Packs.create_pack!(pack_name: 'packs/my_pack')
+        Packs.create_pack!(pack_name: "packs/my_pack")
         ParsePackwerk.bust_cache!
-        package = ParsePackwerk.find('packs/my_pack')
-        expect(package.name).to eq('packs/my_pack')
+        package = ParsePackwerk.find("packs/my_pack")
+        expect(package.name).to eq("packs/my_pack")
         expect(package.enforce_dependencies).to be(true)
         expect(package.enforce_privacy).to be(false)
         expect(package.enforce_layers).to be(true)
         expect(package.dependencies).to eq([])
-        expect(package.config['owner']).to eq('MyTeam')
+        expect(package.config["owner"]).to eq("MyTeam")
         expect(package.metadata).to eq({})
 
         expected = <<~EXPECTED
@@ -74,28 +74,28 @@ RSpec.describe Packs do
     end
 
     # Right now, `Packs` only supports `packs`, `gems`, or `components` as the home for packwerk packages
-    context 'pack name does not include `packs` prefix' do
-      let(:pack_name) { 'my_pack' }
+    context "pack name does not include `packs` prefix" do
+      let(:pack_name) { "my_pack" }
 
-      it 'errors' do
-        expect { Packs.create_pack!(pack_name: 'foo/my_pack') }.to raise_error(
+      it "errors" do
+        expect { Packs.create_pack!(pack_name: "foo/my_pack") }.to raise_error(
           'Packs only supports packages in the the following directories: ["packs/*", "packs/*/*"]. Please make sure to pass in the name of the pack including the full directory path, e.g. `packs/my_pack`.'
         )
       end
     end
 
-    it 'creates a package.yml correctly' do
+    it "creates a package.yml correctly" do
       write_codeownership_config
 
-      Packs.create_pack!(pack_name: 'packs/my_pack')
+      Packs.create_pack!(pack_name: "packs/my_pack")
       ParsePackwerk.bust_cache!
-      package = ParsePackwerk.find('packs/my_pack')
-      expect(package.name).to eq('packs/my_pack')
+      package = ParsePackwerk.find("packs/my_pack")
+      expect(package.name).to eq("packs/my_pack")
       expect(package.enforce_dependencies).to be(true)
       expect(package.enforce_privacy).to be(true)
       expect(package.enforce_layers).to be(false)
       expect(package.dependencies).to eq([])
-      expect(package.config['owner']).to eq('MyTeam')
+      expect(package.config["owner"]).to eq("MyTeam")
       expect(package.metadata).to eq({})
 
       expected = <<~EXPECTED
@@ -107,12 +107,12 @@ RSpec.describe Packs do
       expect(package.yml.read).to eq expected
     end
 
-    context 'code ownership is not yet configured' do
-      it 'creates a package.yml correctly' do
-        Packs.create_pack!(pack_name: 'packs/my_pack')
+    context "code ownership is not yet configured" do
+      it "creates a package.yml correctly" do
+        Packs.create_pack!(pack_name: "packs/my_pack")
         ParsePackwerk.bust_cache!
-        package = ParsePackwerk.find('packs/my_pack')
-        expect(package.name).to eq('packs/my_pack')
+        package = ParsePackwerk.find("packs/my_pack")
+        expect(package.name).to eq("packs/my_pack")
         expect(package.enforce_privacy).to be(true)
         expect(package.enforce_layers).to be(false)
         expect(package.enforce_dependencies).to be(true)
@@ -128,24 +128,24 @@ RSpec.describe Packs do
       end
     end
 
-    context 'use packwerk is configured to not enforce dependencies by default' do
-      it 'creates a package.yml correctly' do
+    context "use packwerk is configured to not enforce dependencies by default" do
+      it "creates a package.yml correctly" do
         write_codeownership_config
         Packs.configure { |config| config.enforce_dependencies = false }
-        Packs.create_pack!(pack_name: 'packs/my_pack')
+        Packs.create_pack!(pack_name: "packs/my_pack")
         expected_package = ParsePackwerk::Package.new(
-          name: 'packs/my_pack',
+          name: "packs/my_pack",
           enforce_privacy: true,
           enforce_dependencies: false,
           dependencies: [],
           violations: [],
           metadata: {},
-          config: { 'owner' => 'MyTeam' }
+          config: { "owner" => "MyTeam" }
         )
 
         ParsePackwerk.bust_cache!
 
-        actual_package = ParsePackwerk.find('packs/my_pack')
+        actual_package = ParsePackwerk.find("packs/my_pack")
         expect(actual_package.name).to eq(expected_package.name)
         expect(actual_package.enforce_privacy).to eq(expected_package.enforce_privacy)
         expect(actual_package.enforce_dependencies).to eq(expected_package.enforce_dependencies)
@@ -154,73 +154,73 @@ RSpec.describe Packs do
       end
     end
 
-    context 'pack already exists and has content' do
-      it 'is idempotent' do
-        write_package_yml('packs/food', enforce_privacy: false, enforce_dependencies: true, dependencies: ['packs/some_other_pack'])
+    context "pack already exists and has content" do
+      it "is idempotent" do
+        write_package_yml("packs/food", enforce_privacy: false, enforce_dependencies: true, dependencies: ["packs/some_other_pack"])
         expect(ParsePackwerk.all.count).to eq 2
-        Packs.create_pack!(pack_name: 'packs/food/')
+        Packs.create_pack!(pack_name: "packs/food/")
         ParsePackwerk.bust_cache!
         expect(ParsePackwerk.all.count).to eq 2
-        package = ParsePackwerk.find('packs/food')
+        package = ParsePackwerk.find("packs/food")
 
-        expect(package.name).to eq('packs/food')
+        expect(package.name).to eq("packs/food")
         expect(package.enforce_privacy).to be(false)
         expect(package.enforce_dependencies).to be(true)
-        expect(package.dependencies).to eq(['packs/some_other_pack'])
+        expect(package.dependencies).to eq(["packs/some_other_pack"])
       end
     end
 
-    it 'automatically adds the owner metadata key' do
+    it "automatically adds the owner metadata key" do
       write_codeownership_config
-      Packs.create_pack!(pack_name: 'packs/my_pack')
+      Packs.create_pack!(pack_name: "packs/my_pack")
       ParsePackwerk.bust_cache!
-      package = ParsePackwerk.find('packs/my_pack')
-      expect(package.config['owner']).to eq 'MyTeam'
+      package = ParsePackwerk.find("packs/my_pack")
+      expect(package.config["owner"]).to eq "MyTeam"
       package_yml_contents = package.yml.read
-      expect(package_yml_contents).to include('owner: MyTeam # specify your team here, or delete this key if this package is not owned by one team')
+      expect(package_yml_contents).to include("owner: MyTeam # specify your team here, or delete this key if this package is not owned by one team")
     end
 
-    context 'team owner is provided' do
-      it 'automatically adds the owner top-level key' do
+    context "team owner is provided" do
+      it "automatically adds the owner top-level key" do
         write_codeownership_config
-        write_file('config/teams/artists.yml', "name: Artists\ngithub:\n  team: '@artists'\n")
-        Packs.create_pack!(pack_name: 'packs/my_pack', team: CodeTeams.find('Artists'))
+        write_file("config/teams/artists.yml", "name: Artists\ngithub:\n  team: '@artists'\n")
+        Packs.create_pack!(pack_name: "packs/my_pack", team: CodeTeams.find("Artists"))
         ParsePackwerk.bust_cache!
-        package = ParsePackwerk.find('packs/my_pack')
+        package = ParsePackwerk.find("packs/my_pack")
         expect(package.metadata).to eq({})
-        expect(package.config['owner']).to eq 'Artists'
+        expect(package.config["owner"]).to eq "Artists"
         package_yml_contents = package.yml.read
-        expect(package_yml_contents).to include('owner: Artists')
+        expect(package_yml_contents).to include("owner: Artists")
       end
     end
 
-    context 'pack is in gems' do
-      let(:pack_name) { 'gems/my_pack' }
+    context "pack is in gems" do
+      let(:pack_name) { "gems/my_pack" }
 
       before do
-        allow(Packs::Specification.config).to receive(:pack_paths).and_return(['gems/*'])
+        allow(Packs::Specification.config).to receive(:pack_paths).and_return(["gems/*"])
       end
 
-      it 'creates the pack' do
-        Packs.create_pack!(pack_name: 'gems/my_pack')
+      it "creates the pack" do
+        Packs.create_pack!(pack_name: "gems/my_pack")
         ParsePackwerk.bust_cache!
-        expect(ParsePackwerk.find('gems/my_pack').name).to eq('gems/my_pack')
+        expect(ParsePackwerk.find("gems/my_pack").name).to eq("gems/my_pack")
       end
     end
 
-    context 'pack is nested' do
-      let(:pack_name) { 'packs/fruits/apples' }
+    context "pack is nested" do
+      let(:pack_name) { "packs/fruits/apples" }
 
-      it 'creates a package.yml correctly' do
+      it "creates a package.yml correctly" do
         write_codeownership_config
-        Packs.create_pack!(pack_name: 'packs/fruits/apples')
+        Packs.create_pack!(pack_name: "packs/fruits/apples")
         ParsePackwerk.bust_cache!
-        package = ParsePackwerk.find('packs/fruits/apples')
-        expect(package.name).to eq('packs/fruits/apples')
+        package = ParsePackwerk.find("packs/fruits/apples")
+        expect(package.name).to eq("packs/fruits/apples")
         expect(package.enforce_privacy).to be(true)
         expect(package.enforce_dependencies).to be(true)
         expect(package.dependencies).to eq([])
-        expect(package.config['owner']).to eq('MyTeam')
+        expect(package.config["owner"]).to eq("MyTeam")
         expect(package.metadata).to eq({})
 
         expected = <<~EXPECTED
@@ -233,7 +233,7 @@ RSpec.describe Packs do
       end
     end
 
-    describe 'creating a TODO.md inside app/public' do
+    describe "creating a TODO.md inside app/public" do
       let(:expected_todo) do
         <<~TODO
           This directory holds your public API!
@@ -256,38 +256,38 @@ RSpec.describe Packs do
         TODO
       end
 
-      context 'app has no public dir' do
-        it 'adds a public directory' do
-          Packs.create_pack!(pack_name: 'packs/organisms')
-          public_directory = Pathname.new('packs/organisms/app/public')
+      context "app has no public dir" do
+        it "adds a public directory" do
+          Packs.create_pack!(pack_name: "packs/organisms")
+          public_directory = Pathname.new("packs/organisms/app/public")
           expect(public_directory.exist?).to be true
-          expect(public_directory.join('organisms').exist?).to be true
+          expect(public_directory.join("organisms").exist?).to be true
         end
 
-        context 'pack not enforcing privacy' do
-          it 'does not add a public directory' do
-            Packs.create_pack!(pack_name: 'packs/organisms', enforce_privacy: false)
+        context "pack not enforcing privacy" do
+          it "does not add a public directory" do
+            Packs.create_pack!(pack_name: "packs/organisms", enforce_privacy: false)
 
             ParsePackwerk.bust_cache!
-            package = ParsePackwerk.find('packs/organisms')
+            package = ParsePackwerk.find("packs/organisms")
             expect(package.enforce_privacy).to be(false)
-            public_directory = Pathname.new('packs/organisms/app/public')
+            public_directory = Pathname.new("packs/organisms/app/public")
             expect(public_directory.exist?).to be false
           end
         end
       end
 
-      context 'app with one file in public dir' do
-        it 'does not add a TODO.md file' do
-          write_file('packs/organisms/app/public/my_public_api.rb')
-          Packs.create_pack!(pack_name: 'packs/organisms')
-          todo_file = Pathname.new('packs/organisms/app/public/TODO.md')
+      context "app with one file in public dir" do
+        it "does not add a TODO.md file" do
+          write_file("packs/organisms/app/public/my_public_api.rb")
+          Packs.create_pack!(pack_name: "packs/organisms")
+          todo_file = Pathname.new("packs/organisms/app/public/TODO.md")
           expect(todo_file.exist?).to be false
         end
       end
     end
 
-    describe 'setting the README' do
+    describe "setting the README" do
       let(:expected_readme) do
         <<~EXPECTED
           Welcome to `packs/organisms`!
@@ -308,172 +308,172 @@ RSpec.describe Packs do
         EXPECTED
       end
 
-      it 'adds a README.md file as a placeholder' do
-        Packs.create_pack!(pack_name: 'packs/organisms')
+      it "adds a README.md file as a placeholder" do
+        Packs.create_pack!(pack_name: "packs/organisms")
         ParsePackwerk.bust_cache!
-        actual_readme = ParsePackwerk.find('packs/organisms').directory.join('README.md')
+        actual_readme = ParsePackwerk.find("packs/organisms").directory.join("README.md")
         expect(actual_readme.read).to eq expected_readme
       end
 
-      context 'app has one pack with an outdated README_TODO.md' do
-        it 'deletes the README_TODO.md and adds a README' do
-          write_file('packs/organisms/README_TODO.md', 'This is outdated')
-          write_package_yml('packs/organisms')
-          readme_todo = ParsePackwerk.find('packs/organisms').directory.join('README_TODO.md')
-          expect(readme_todo.read).to eq 'This is outdated'
+      context "app has one pack with an outdated README_TODO.md" do
+        it "deletes the README_TODO.md and adds a README" do
+          write_file("packs/organisms/README_TODO.md", "This is outdated")
+          write_package_yml("packs/organisms")
+          readme_todo = ParsePackwerk.find("packs/organisms").directory.join("README_TODO.md")
+          expect(readme_todo.read).to eq "This is outdated"
 
-          Packs.create_pack!(pack_name: 'packs/organisms')
-          actual_readme = ParsePackwerk.find('packs/organisms').directory.join('README.md')
+          Packs.create_pack!(pack_name: "packs/organisms")
+          actual_readme = ParsePackwerk.find("packs/organisms").directory.join("README.md")
           expect(actual_readme.read).to eq expected_readme
           expect(readme_todo.exist?).to be false
         end
       end
 
-      context 'app has one pack with a README.md' do
-        it 'does not change the README.md file' do
-          write_package_yml('packs/organisms')
-          write_file('packs/organisms/README.md', 'This is the original README.md')
-          actual_readme = ParsePackwerk.find('packs/organisms').directory.join('README.md')
-          Packs.create_pack!(pack_name: 'packs/organisms')
-          expect(actual_readme.read).to eq 'This is the original README.md'
+      context "app has one pack with a README.md" do
+        it "does not change the README.md file" do
+          write_package_yml("packs/organisms")
+          write_file("packs/organisms/README.md", "This is the original README.md")
+          actual_readme = ParsePackwerk.find("packs/organisms").directory.join("README.md")
+          Packs.create_pack!(pack_name: "packs/organisms")
+          expect(actual_readme.read).to eq "This is the original README.md"
         end
       end
 
-      context 'when the app has a README template' do
-        it 'uses the template to create the README.md' do
-          write_file('README_TEMPLATE.md', 'This is the template')
-          Packs.create_pack!(pack_name: 'packs/organisms')
+      context "when the app has a README template" do
+        it "uses the template to create the README.md" do
+          write_file("README_TEMPLATE.md", "This is the template")
+          Packs.create_pack!(pack_name: "packs/organisms")
           ParsePackwerk.bust_cache!
-          actual_readme = ParsePackwerk.find('packs/organisms').directory.join('README.md')
-          expect(actual_readme.read).to eq 'This is the template'
+          actual_readme = ParsePackwerk.find("packs/organisms").directory.join("README.md")
+          expect(actual_readme.read).to eq "This is the template"
         end
 
-        context 'and a custom path is specified for the README template' do
+        context "and a custom path is specified for the README template" do
           before do
-            write_file('packs.yml', <<~YML)
+            write_file("packs.yml", <<~YML)
               readme_template_path: my_folder/README_STUFF.md
             YML
           end
 
-          it 'uses the template to create the README.md' do
-            write_file('my_folder/README_STUFF.md', 'This is the custom template')
-            Packs.create_pack!(pack_name: 'packs/organisms')
+          it "uses the template to create the README.md" do
+            write_file("my_folder/README_STUFF.md", "This is the custom template")
+            Packs.create_pack!(pack_name: "packs/organisms")
             ParsePackwerk.bust_cache!
-            actual_readme = ParsePackwerk.find('packs/organisms').directory.join('README.md')
-            expect(actual_readme.read).to eq 'This is the custom template'
+            actual_readme = ParsePackwerk.find("packs/organisms").directory.join("README.md")
+            expect(actual_readme.read).to eq "This is the custom template"
           end
         end
       end
     end
   end
 
-  describe '.move_to_pack!' do
+  describe ".move_to_pack!" do
     before do
-      write_file('packwerk.yml', <<~YML)
+      write_file("packwerk.yml", <<~YML)
         require:
           - packwerk/privacy/checker
       YML
     end
 
-    context 'pack is not nested' do
-      context 'pack not yet created' do
-        it 'errors' do
-          write_file('app/services/foo.rb')
+    context "pack is not nested" do
+      context "pack not yet created" do
+        it "errors" do
+          write_file("app/services/foo.rb")
 
           expect {
-            Packs.move_to_pack!(pack_name: 'packs/animals', paths_relative_to_root: ['app/services/foo.rb'])
-          }.to raise_error('Can not find package with name packs/animals. Make sure the argument is of the form `packs/my_pack/`')
+            Packs.move_to_pack!(pack_name: "packs/animals", paths_relative_to_root: ["app/services/foo.rb"])
+          }.to raise_error("Can not find package with name packs/animals. Make sure the argument is of the form `packs/my_pack/`")
         end
       end
 
-      it 'can move files from a monolith and their specs into a package' do
-        write_file('app/services/horse_like/donkey.rb')
-        write_file('spec/services/horse_like/donkey_spec.rb')
-        write_package_yml('packs/animals')
+      it "can move files from a monolith and their specs into a package" do
+        write_file("app/services/horse_like/donkey.rb")
+        write_file("spec/services/horse_like/donkey_spec.rb")
+        write_package_yml("packs/animals")
         Packs.move_to_pack!(
-          pack_name: 'packs/animals',
-          paths_relative_to_root: ['app/services/horse_like/donkey.rb']
+          pack_name: "packs/animals",
+          paths_relative_to_root: ["app/services/horse_like/donkey.rb"]
         )
 
         expect_files_to_not_exist(
           [
-            'app/services/horse_like/donkey.rb',
-            'spec/services/horse_like/donkey_spec.rb',
+            "app/services/horse_like/donkey.rb",
+            "spec/services/horse_like/donkey_spec.rb",
           ]
         )
 
         expect_files_to_exist(
           [
-            'packs/animals/app/services/horse_like/donkey.rb',
-            'packs/animals/spec/services/horse_like/donkey_spec.rb',
+            "packs/animals/app/services/horse_like/donkey.rb",
+            "packs/animals/spec/services/horse_like/donkey_spec.rb",
           ]
         )
       end
 
       it 'moves the request spec when moving a controller if spec/requests/<name>_spec.rb exists (name = controller minus "controller")' do
-        write_file('app/controllers/my_controller.rb')
-        write_file('spec/requests/my_spec.rb')
-        write_package_yml('packs/my_pack')
+        write_file("app/controllers/my_controller.rb")
+        write_file("spec/requests/my_spec.rb")
+        write_package_yml("packs/my_pack")
         Packs.move_to_pack!(
-          pack_name: 'packs/my_pack',
-          paths_relative_to_root: ['app/controllers/my_controller.rb']
+          pack_name: "packs/my_pack",
+          paths_relative_to_root: ["app/controllers/my_controller.rb"]
         )
 
         expect_files_to_not_exist(
           [
-            'app/controllers/my_controller.rb',
-            'spec/requests/my_spec.rb',
+            "app/controllers/my_controller.rb",
+            "spec/requests/my_spec.rb",
           ]
         )
         expect_files_to_exist(
           [
-            'packs/my_pack/app/controllers/my_controller.rb',
-            'packs/my_pack/spec/requests/my_spec.rb',
+            "packs/my_pack/app/controllers/my_controller.rb",
+            "packs/my_pack/spec/requests/my_spec.rb",
           ]
         )
       end
 
-      it 'moves namespaced request spec when moving a namespaced controller' do
-        write_file('app/controllers/api/v1/users_controller.rb')
-        write_file('spec/requests/api/v1/users_spec.rb')
-        write_package_yml('packs/my_pack')
+      it "moves namespaced request spec when moving a namespaced controller" do
+        write_file("app/controllers/api/v1/users_controller.rb")
+        write_file("spec/requests/api/v1/users_spec.rb")
+        write_package_yml("packs/my_pack")
         Packs.move_to_pack!(
-          pack_name: 'packs/my_pack',
-          paths_relative_to_root: ['app/controllers/api/v1/users_controller.rb']
+          pack_name: "packs/my_pack",
+          paths_relative_to_root: ["app/controllers/api/v1/users_controller.rb"]
         )
 
         expect_files_to_not_exist(
           [
-            'app/controllers/api/v1/users_controller.rb',
-            'spec/requests/api/v1/users_spec.rb',
+            "app/controllers/api/v1/users_controller.rb",
+            "spec/requests/api/v1/users_spec.rb",
           ]
         )
         expect_files_to_exist(
           [
-            'packs/my_pack/app/controllers/api/v1/users_controller.rb',
-            'packs/my_pack/spec/requests/api/v1/users_spec.rb',
+            "packs/my_pack/app/controllers/api/v1/users_controller.rb",
+            "packs/my_pack/spec/requests/api/v1/users_spec.rb",
           ]
         )
       end
 
-      it 'does not move a request spec when no file exists at spec/requests/<name>_spec.rb' do
-        write_file('app/controllers/my_controller.rb')
+      it "does not move a request spec when no file exists at spec/requests/<name>_spec.rb" do
+        write_file("app/controllers/my_controller.rb")
         # no spec/requests/my_spec.rb
-        write_package_yml('packs/my_pack')
+        write_package_yml("packs/my_pack")
         Packs.move_to_pack!(
-          pack_name: 'packs/my_pack',
-          paths_relative_to_root: ['app/controllers/my_controller.rb']
+          pack_name: "packs/my_pack",
+          paths_relative_to_root: ["app/controllers/my_controller.rb"]
         )
 
-        expect_files_to_not_exist(['app/controllers/my_controller.rb'])
-        expect_files_to_exist(['packs/my_pack/app/controllers/my_controller.rb'])
+        expect_files_to_not_exist(["app/controllers/my_controller.rb"])
+        expect_files_to_exist(["packs/my_pack/app/controllers/my_controller.rb"])
       end
 
-      it 'can move files from non-pack packages into a pack' do
-        target_pack = 'packs/animals'
-        file_to_move = 'lib/tasks/donkey.rake'
+      it "can move files from non-pack packages into a pack" do
+        target_pack = "packs/animals"
+        file_to_move = "lib/tasks/donkey.rake"
         write_file(file_to_move)
-        write_package_yml('lib')
+        write_package_yml("lib")
 
         write_package_yml(target_pack)
         Packs.move_to_pack!(
@@ -486,299 +486,299 @@ RSpec.describe Packs do
         expect_files_to_exist([File.join(target_pack, file_to_move)])
       end
 
-      it 'can move directories from a monolith and their specs into a package' do
-        write_file('app/services/horse_like/donkey.rb')
-        write_file('spec/services/horse_like/donkey_spec.rb')
-        write_package_yml('packs/animals')
+      it "can move directories from a monolith and their specs into a package" do
+        write_file("app/services/horse_like/donkey.rb")
+        write_file("spec/services/horse_like/donkey_spec.rb")
+        write_package_yml("packs/animals")
         Packs.move_to_pack!(
-          pack_name: 'packs/animals',
-          paths_relative_to_root: ['app/services/horse_like']
+          pack_name: "packs/animals",
+          paths_relative_to_root: ["app/services/horse_like"]
         )
 
         expect_files_to_not_exist(
           [
-            'app/services/horse_like/donkey.rb',
-            'spec/services/horse_like/donkey_spec.rb',
+            "app/services/horse_like/donkey.rb",
+            "spec/services/horse_like/donkey_spec.rb",
           ]
         )
 
         expect_files_to_exist(
           [
-            'packs/animals/app/services/horse_like/donkey.rb',
-            'packs/animals/spec/services/horse_like/donkey_spec.rb',
+            "packs/animals/app/services/horse_like/donkey.rb",
+            "packs/animals/spec/services/horse_like/donkey_spec.rb",
           ]
         )
       end
 
-      it 'can move files from a parent pack to another parent pack' do
-        write_package_yml('packs/organisms')
-        write_package_yml('packs/animals')
+      it "can move files from a parent pack to another parent pack" do
+        write_package_yml("packs/organisms")
+        write_package_yml("packs/animals")
 
-        write_file('packs/organisms/app/services/horse_like/donkey.rb')
-        write_file('packs/organisms/spec/services/horse_like/donkey_spec.rb')
+        write_file("packs/organisms/app/services/horse_like/donkey.rb")
+        write_file("packs/organisms/spec/services/horse_like/donkey_spec.rb")
 
         Packs.move_to_pack!(
-          pack_name: 'packs/animals',
-          paths_relative_to_root: ['packs/organisms/app/services/horse_like/donkey.rb']
+          pack_name: "packs/animals",
+          paths_relative_to_root: ["packs/organisms/app/services/horse_like/donkey.rb"]
         )
 
         expect_files_to_not_exist(
           [
-            'packs/organisms/app/services/horse_like/donkey.rb',
-            'packs/organisms/spec/services/horse_like/donkey_spec.rb',
+            "packs/organisms/app/services/horse_like/donkey.rb",
+            "packs/organisms/spec/services/horse_like/donkey_spec.rb",
           ]
         )
 
         expect_files_to_exist(
           [
-            'packs/animals/app/services/horse_like/donkey.rb',
-            'packs/animals/spec/services/horse_like/donkey_spec.rb',
+            "packs/animals/app/services/horse_like/donkey.rb",
+            "packs/animals/spec/services/horse_like/donkey_spec.rb",
           ]
         )
       end
 
-      it 'can move files from a child pack to a parent pack' do
-        write_package_yml('packs/animals/horse_like')
-        write_package_yml('packs/animals')
+      it "can move files from a child pack to a parent pack" do
+        write_package_yml("packs/animals/horse_like")
+        write_package_yml("packs/animals")
 
-        write_file('packs/animals/horse_like/app/services/horse_like/donkey.rb')
-        write_file('packs/animals/horse_like/spec/services/horse_like/donkey_spec.rb')
+        write_file("packs/animals/horse_like/app/services/horse_like/donkey.rb")
+        write_file("packs/animals/horse_like/spec/services/horse_like/donkey_spec.rb")
 
         Packs.move_to_pack!(
-          pack_name: 'packs/animals',
-          paths_relative_to_root: ['packs/animals/horse_like/app/services/horse_like/donkey.rb']
+          pack_name: "packs/animals",
+          paths_relative_to_root: ["packs/animals/horse_like/app/services/horse_like/donkey.rb"]
         )
 
         expect_files_to_not_exist(
           [
-            'packs/animals/horse_like/app/services/horse_like/donkey.rb',
-            'packs/animals/horse_like/spec/services/horse_like/donkey_spec.rb',
+            "packs/animals/horse_like/app/services/horse_like/donkey.rb",
+            "packs/animals/horse_like/spec/services/horse_like/donkey_spec.rb",
           ]
         )
 
         expect_files_to_exist(
           [
-            'packs/animals/app/services/horse_like/donkey.rb',
-            'packs/animals/spec/services/horse_like/donkey_spec.rb',
+            "packs/animals/app/services/horse_like/donkey.rb",
+            "packs/animals/spec/services/horse_like/donkey_spec.rb",
           ]
         )
       end
 
-      context 'directory moves have trailing slashes' do
-        it 'can move files from one pack to another pack' do
-          write_package_yml('packs/organisms')
-          write_package_yml('packs/animals')
+      context "directory moves have trailing slashes" do
+        it "can move files from one pack to another pack" do
+          write_package_yml("packs/organisms")
+          write_package_yml("packs/animals")
 
-          write_file('packs/organisms/app/services/horse_like/donkey.rb')
-          write_file('packs/organisms/spec/services/horse_like/donkey_spec.rb')
+          write_file("packs/organisms/app/services/horse_like/donkey.rb")
+          write_file("packs/organisms/spec/services/horse_like/donkey_spec.rb")
 
           Packs.move_to_pack!(
-            pack_name: 'packs/animals',
-            paths_relative_to_root: ['packs/organisms/app/services/horse_like/']
+            pack_name: "packs/animals",
+            paths_relative_to_root: ["packs/organisms/app/services/horse_like/"]
           )
 
           expect_files_to_not_exist(
             [
-              'packs/organisms/app/services/horse_like/donkey.rb',
-              'packs/organisms/spec/services/horse_like/donkey_spec.rb',
+              "packs/organisms/app/services/horse_like/donkey.rb",
+              "packs/organisms/spec/services/horse_like/donkey_spec.rb",
             ]
           )
 
           expect_files_to_exist(
             [
-              'packs/animals/app/services/horse_like/donkey.rb',
-              'packs/animals/spec/services/horse_like/donkey_spec.rb',
+              "packs/animals/app/services/horse_like/donkey.rb",
+              "packs/animals/spec/services/horse_like/donkey_spec.rb",
             ]
           )
         end
       end
 
-      context 'packs have files folders of the same name' do
-        it 'merges the folders' do
-          write_package_yml('packs/food')
-          write_package_yml('packs/organisms')
-          write_file('packs/food/app/services/salad.rb')
-          write_file('packs/food/app/services/tomato.rb')
-          write_file('packs/organisms/app/services/apple.rb')
-          write_file('packs/organisms/app/services/sunflower.rb')
+      context "packs have files folders of the same name" do
+        it "merges the folders" do
+          write_package_yml("packs/food")
+          write_package_yml("packs/organisms")
+          write_file("packs/food/app/services/salad.rb")
+          write_file("packs/food/app/services/tomato.rb")
+          write_file("packs/organisms/app/services/apple.rb")
+          write_file("packs/organisms/app/services/sunflower.rb")
 
           Packs.move_to_pack!(
-            pack_name: 'packs/food',
+            pack_name: "packs/food",
             paths_relative_to_root: [
-              'packs/organisms/app/services',
-            ]
-          )
-
-          expect_files_to_not_exist(
-            [
-              'packs/organisms/app/services/sunflower.rb',
-              'packs/organisms/app/services/apple.rb',
-            ]
-          )
-
-          expect_files_to_exist(
-            [
-              'packs/food/app/services/salad.rb',
-              'packs/food/app/services/tomato.rb',
-              'packs/food/app/services/sunflower.rb',
-              'packs/food/app/services/apple.rb',
-            ]
-          )
-        end
-      end
-
-      context 'packs have files of the same name' do
-        it 'leaves the origin and destination in place' do
-          write_package_yml('packs/food')
-          write_package_yml('packs/organisms')
-          write_file('packs/food/app/services/salad.rb')
-          write_file('packs/organisms/app/services/salad.rb')
-
-          Packs.move_to_pack!(
-            pack_name: 'packs/food',
-            paths_relative_to_root: [
-              'packs/organisms/app/services',
-            ]
-          )
-
-          expect_files_to_exist(
-            [
-              'packs/food/app/services/salad.rb',
-              'packs/organisms/app/services/salad.rb',
-            ]
-          )
-        end
-      end
-
-      context 'files moved are tasks in lib' do
-        it 'can move files from lib from one pack to another pack' do
-          write_package_yml('packs/my_pack')
-          write_package_yml('packs/organisms')
-          write_file('lib/tasks/my_task.rake')
-          write_file('spec/lib/tasks/my_task_spec.rb')
-          write_file('packs/organisms/lib/tasks/my_other_task.rake')
-          write_file('packs/organisms/spec/lib/tasks/my_other_task_spec.rb')
-
-          Packs.move_to_pack!(
-            pack_name: 'packs/my_pack',
-            paths_relative_to_root: [
-              'lib/tasks/my_task.rake',
-              'packs/organisms/lib/tasks/my_other_task.rake',
+              "packs/organisms/app/services",
             ]
           )
 
           expect_files_to_not_exist(
             [
-              'lib/tasks/my_task.rake',
-              'spec/lib/tasks/my_task_spec.rb',
-              'packs/organisms/lib/tasks/my_other_task.rake',
-              'packs/organisms/spec/lib/tasks/my_other_task_spec.rb',
+              "packs/organisms/app/services/sunflower.rb",
+              "packs/organisms/app/services/apple.rb",
             ]
           )
 
           expect_files_to_exist(
             [
-              'packs/my_pack/lib/tasks/my_task.rake',
-              'packs/my_pack/spec/lib/tasks/my_task_spec.rb',
-              'packs/my_pack/lib/tasks/my_other_task.rake',
-              'packs/my_pack/spec/lib/tasks/my_other_task_spec.rb',
+              "packs/food/app/services/salad.rb",
+              "packs/food/app/services/tomato.rb",
+              "packs/food/app/services/sunflower.rb",
+              "packs/food/app/services/apple.rb",
             ]
           )
         end
       end
 
-      context 'files moved are ruby files in lib' do
-        it 'can move files from lib from one pack to another pack' do
-          write_package_yml('packs/my_pack')
-          write_package_yml('packs/organisms')
-          write_file('packs/organisms/lib/my_ruby_file.rb')
-          write_file('packs/organisms/spec/lib/my_ruby_file_spec.rb')
+      context "packs have files of the same name" do
+        it "leaves the origin and destination in place" do
+          write_package_yml("packs/food")
+          write_package_yml("packs/organisms")
+          write_file("packs/food/app/services/salad.rb")
+          write_file("packs/organisms/app/services/salad.rb")
 
           Packs.move_to_pack!(
-            pack_name: 'packs/my_pack',
+            pack_name: "packs/food",
             paths_relative_to_root: [
-              'packs/organisms/lib/my_ruby_file.rb',
+              "packs/organisms/app/services",
+            ]
+          )
+
+          expect_files_to_exist(
+            [
+              "packs/food/app/services/salad.rb",
+              "packs/organisms/app/services/salad.rb",
+            ]
+          )
+        end
+      end
+
+      context "files moved are tasks in lib" do
+        it "can move files from lib from one pack to another pack" do
+          write_package_yml("packs/my_pack")
+          write_package_yml("packs/organisms")
+          write_file("lib/tasks/my_task.rake")
+          write_file("spec/lib/tasks/my_task_spec.rb")
+          write_file("packs/organisms/lib/tasks/my_other_task.rake")
+          write_file("packs/organisms/spec/lib/tasks/my_other_task_spec.rb")
+
+          Packs.move_to_pack!(
+            pack_name: "packs/my_pack",
+            paths_relative_to_root: [
+              "lib/tasks/my_task.rake",
+              "packs/organisms/lib/tasks/my_other_task.rake",
             ]
           )
 
           expect_files_to_not_exist(
             [
-              'packs/organisms/lib/my_ruby_file.rb',
-              'packs/organisms/spec/lib/my_ruby_file_spec.rb',
+              "lib/tasks/my_task.rake",
+              "spec/lib/tasks/my_task_spec.rb",
+              "packs/organisms/lib/tasks/my_other_task.rake",
+              "packs/organisms/spec/lib/tasks/my_other_task_spec.rb",
             ]
           )
 
           expect_files_to_exist(
             [
-              'packs/my_pack/lib/my_ruby_file.rb',
-              'packs/my_pack/spec/lib/my_ruby_file_spec.rb',
+              "packs/my_pack/lib/tasks/my_task.rake",
+              "packs/my_pack/spec/lib/tasks/my_task_spec.rb",
+              "packs/my_pack/lib/tasks/my_other_task.rake",
+              "packs/my_pack/spec/lib/tasks/my_other_task_spec.rb",
             ]
           )
         end
       end
 
-      describe 'RubocopPostProcessor' do
-        context 'moving file listed in top-level .rubocop_todo.yml' do
-          it 'modifies an application-specific file, .rubocop_todo.yml, correctly' do
-            write_file('.rubocop.yml')
+      context "files moved are ruby files in lib" do
+        it "can move files from lib from one pack to another pack" do
+          write_package_yml("packs/my_pack")
+          write_package_yml("packs/organisms")
+          write_file("packs/organisms/lib/my_ruby_file.rb")
+          write_file("packs/organisms/spec/lib/my_ruby_file_spec.rb")
 
-            write_file('.rubocop_todo.yml', <<~CONTENTS)
+          Packs.move_to_pack!(
+            pack_name: "packs/my_pack",
+            paths_relative_to_root: [
+              "packs/organisms/lib/my_ruby_file.rb",
+            ]
+          )
+
+          expect_files_to_not_exist(
+            [
+              "packs/organisms/lib/my_ruby_file.rb",
+              "packs/organisms/spec/lib/my_ruby_file_spec.rb",
+            ]
+          )
+
+          expect_files_to_exist(
+            [
+              "packs/my_pack/lib/my_ruby_file.rb",
+              "packs/my_pack/spec/lib/my_ruby_file_spec.rb",
+            ]
+          )
+        end
+      end
+
+      describe "RubocopPostProcessor" do
+        context "moving file listed in top-level .rubocop_todo.yml" do
+          it "modifies an application-specific file, .rubocop_todo.yml, correctly" do
+            write_file(".rubocop.yml")
+
+            write_file(".rubocop_todo.yml", <<~CONTENTS)
               ---
               Layout/BeginEndAlignment:
                 Exclude:
                 - packs/foo/app/services/foo.rb
             CONTENTS
 
-            before_rubocop_todo = YAML.load_file(Pathname.new('.rubocop_todo.yml'))
+            before_rubocop_todo = YAML.load_file(Pathname.new(".rubocop_todo.yml"))
 
-            expect(before_rubocop_todo).to eq({ 'Layout/BeginEndAlignment' => { 'Exclude' => ['packs/foo/app/services/foo.rb'] } })
+            expect(before_rubocop_todo).to eq({ "Layout/BeginEndAlignment" => { "Exclude" => ["packs/foo/app/services/foo.rb"] } })
 
-            write_file('packs/foo/app/services/foo.rb')
-            Packs.create_pack!(pack_name: 'packs/bar')
-            Packs.create_pack!(pack_name: 'packs/foo')
+            write_file("packs/foo/app/services/foo.rb")
+            Packs.create_pack!(pack_name: "packs/bar")
+            Packs.create_pack!(pack_name: "packs/foo")
             ParsePackwerk.bust_cache!
             Packs.move_to_pack!(
-              pack_name: 'packs/bar',
-              paths_relative_to_root: ['packs/foo/app/services/foo.rb'],
+              pack_name: "packs/bar",
+              paths_relative_to_root: ["packs/foo/app/services/foo.rb"],
               per_file_processors: [Packs::RubocopPostProcessor.new]
             )
 
-            after_rubocop_todo = YAML.load_file(Pathname.new('.rubocop_todo.yml'))
-            expect(after_rubocop_todo).to eq({ 'Layout/BeginEndAlignment' => { 'Exclude' => ['packs/bar/app/services/foo.rb'] } })
+            after_rubocop_todo = YAML.load_file(Pathname.new(".rubocop_todo.yml"))
+            expect(after_rubocop_todo).to eq({ "Layout/BeginEndAlignment" => { "Exclude" => ["packs/bar/app/services/foo.rb"] } })
           end
         end
       end
 
-      describe 'CodeOwnershipPostProcessor' do
+      describe "CodeOwnershipPostProcessor" do
         before do
           write_codeownership_config
         end
 
-        it 'modifies an application-specific file, config/code_ownership.yml, correctly' do
-          write_file('app/services/horse_like/donkey.rb')
-          write_file('spec/services/horse_like/donkey_spec.rb')
-          write_package_yml('packs/animals')
+        it "modifies an application-specific file, config/code_ownership.yml, correctly" do
+          write_file("app/services/horse_like/donkey.rb")
+          write_file("spec/services/horse_like/donkey_spec.rb")
+          write_package_yml("packs/animals")
 
           Packs.move_to_pack!(
-            pack_name: 'packs/animals',
-            paths_relative_to_root: ['app/services/horse_like'],
+            pack_name: "packs/animals",
+            paths_relative_to_root: ["app/services/horse_like"],
             per_file_processors: [Packs::CodeOwnershipPostProcessor.new]
           )
 
-          after_codeownership_yml = File.read(Pathname.new('config/code_ownership.yml'))
+          after_codeownership_yml = File.read(Pathname.new("config/code_ownership.yml"))
 
-          expect(after_codeownership_yml).to_not include '- app/services/horse_like/donkey.rb'
-          expect(after_codeownership_yml).to_not include '- spec/services/horse_like/donkey_spec.rb'
-          expect(after_codeownership_yml).to include '- packs/animals/app/services/horse_like/donkey.rb'
-          expect(after_codeownership_yml).to include '- packs/animals/spec/services/horse_like/donkey_spec.rb'
+          expect(after_codeownership_yml).not_to include "- app/services/horse_like/donkey.rb"
+          expect(after_codeownership_yml).not_to include "- spec/services/horse_like/donkey_spec.rb"
+          expect(after_codeownership_yml).to include "- packs/animals/app/services/horse_like/donkey.rb"
+          expect(after_codeownership_yml).to include "- packs/animals/spec/services/horse_like/donkey_spec.rb"
         end
 
-        it 'prints out the right ownership' do
-          write_package_yml('packs/owned_by_artists', owner: 'Artists')
-          write_file('packs/owned_by_artists/app/services/foo.rb')
-          write_file('config/teams/artists.yml', "name: Artists\ngithub:\n  team: '@artists'\n")
+        it "prints out the right ownership" do
+          write_package_yml("packs/owned_by_artists", owner: "Artists")
+          write_file("packs/owned_by_artists/app/services/foo.rb")
+          write_file("config/teams/artists.yml", "name: Artists\ngithub:\n  team: '@artists'\n")
 
-          logged_output = ''
+          logged_output = ""
 
           expect(Packs::Logging).to receive(:print).at_least(:once) do |string|
             logged_output += string
@@ -786,8 +786,8 @@ RSpec.describe Packs do
           end
 
           Packs.move_to_pack!(
-            pack_name: '.',
-            paths_relative_to_root: ['packs/owned_by_artists/app/services/foo.rb'],
+            pack_name: ".",
+            paths_relative_to_root: ["packs/owned_by_artists/app/services/foo.rb"],
             per_file_processors: [Packs::CodeOwnershipPostProcessor.new]
           )
 
@@ -799,15 +799,15 @@ RSpec.describe Packs do
           expect(logged_output).to include expected_logged_output
         end
 
-        it 'removes file annotations if the destination pack has file annotations' do
+        it "removes file annotations if the destination pack has file annotations" do
           write_codeownership_config
 
-          write_package_yml('packs/owned_by_artists', owner: 'Artists')
-          write_file('app/services/foo.rb', "# @team Chefs\n")
-          write_file('config/teams/artists.yml', "name: Artists\ngithub:\n  team: '@artists'\n")
-          write_file('config/teams/chefs.yml', "name: Chefs\ngithub:\n  team: '@chefs'\n")
+          write_package_yml("packs/owned_by_artists", owner: "Artists")
+          write_file("app/services/foo.rb", "# @team Chefs\n")
+          write_file("config/teams/artists.yml", "name: Artists\ngithub:\n  team: '@artists'\n")
+          write_file("config/teams/chefs.yml", "name: Chefs\ngithub:\n  team: '@chefs'\n")
 
-          logged_output = ''
+          logged_output = ""
 
           expect(Packs::Logging).to receive(:print).at_least(:once) do |string|
             logged_output += string
@@ -815,8 +815,8 @@ RSpec.describe Packs do
           end
 
           Packs.move_to_pack!(
-            pack_name: 'packs/owned_by_artists',
-            paths_relative_to_root: ['app/services/foo.rb'],
+            pack_name: "packs/owned_by_artists",
+            paths_relative_to_root: ["app/services/foo.rb"],
             per_file_processors: [Packs::CodeOwnershipPostProcessor.new]
           )
 
@@ -828,73 +828,73 @@ RSpec.describe Packs do
 
           expect(logged_output).to include expected_logged_output
 
-          expect(Pathname.new('packs/owned_by_artists/app/services/foo.rb').read).to eq('')
+          expect(Pathname.new("packs/owned_by_artists/app/services/foo.rb").read).to eq("")
         end
       end
     end
 
-    context 'pack is nested' do
-      let(:pack_name) { 'packs/fruits/apples' }
+    context "pack is nested" do
+      let(:pack_name) { "packs/fruits/apples" }
 
-      context 'pack not yet created' do
-        it 'errors' do
+      context "pack not yet created" do
+        it "errors" do
           expect {
-            Packs.move_to_pack!(paths_relative_to_root: ['packs/fruits/apples/app/services/mcintosh.rb'], pack_name: 'packs/fruits/apples')
-          }.to raise_error('Can not find package with name packs/fruits/apples. Make sure the argument is of the form `packs/my_pack/`')
+            Packs.move_to_pack!(paths_relative_to_root: ["packs/fruits/apples/app/services/mcintosh.rb"], pack_name: "packs/fruits/apples")
+          }.to raise_error("Can not find package with name packs/fruits/apples. Make sure the argument is of the form `packs/my_pack/`")
         end
       end
 
-      it 'can move files from a monolith into a child package' do
-        write_package_yml('packs/fruits/apples')
-        write_file('app/services/mcintosh.rb')
-        write_file('spec/services/mcintosh_spec.rb')
+      it "can move files from a monolith into a child package" do
+        write_package_yml("packs/fruits/apples")
+        write_file("app/services/mcintosh.rb")
+        write_file("spec/services/mcintosh_spec.rb")
 
         Packs.move_to_pack!(
-          paths_relative_to_root: ['app/services/mcintosh.rb'],
-          pack_name: 'packs/fruits/apples'
+          paths_relative_to_root: ["app/services/mcintosh.rb"],
+          pack_name: "packs/fruits/apples"
         )
         expect_files_to_not_exist(
           [
-            'app/services/mcintosh.rb',
-            'spec/services/mcintosh_spec.rb',
+            "app/services/mcintosh.rb",
+            "spec/services/mcintosh_spec.rb",
           ]
         )
 
         expect_files_to_exist(
           [
-            'packs/fruits/apples/app/services/mcintosh.rb',
-            'packs/fruits/apples/spec/services/mcintosh_spec.rb',
+            "packs/fruits/apples/app/services/mcintosh.rb",
+            "packs/fruits/apples/spec/services/mcintosh_spec.rb",
           ]
         )
       end
 
-      it 'can move files from a parent pack to a child pack' do
-        write_package_yml('packs/fruits/apples')
-        write_package_yml('packs/fruits')
-        write_file('packs/fruits/app/services/mcintosh.rb')
-        write_file('packs/fruits/spec/services/mcintosh_spec.rb')
+      it "can move files from a parent pack to a child pack" do
+        write_package_yml("packs/fruits/apples")
+        write_package_yml("packs/fruits")
+        write_file("packs/fruits/app/services/mcintosh.rb")
+        write_file("packs/fruits/spec/services/mcintosh_spec.rb")
 
         Packs.move_to_pack!(
-          paths_relative_to_root: ['packs/fruits/app/services/mcintosh.rb'],
-          pack_name: 'packs/fruits/apples'
+          paths_relative_to_root: ["packs/fruits/app/services/mcintosh.rb"],
+          pack_name: "packs/fruits/apples"
         )
         expect_files_to_not_exist(
           [
-            'packs/fruits/app/services/mcintosh.rb',
-            'packs/fruits/spec/services/mcintosh_spec.rb',
+            "packs/fruits/app/services/mcintosh.rb",
+            "packs/fruits/spec/services/mcintosh_spec.rb",
           ]
         )
 
         expect_files_to_exist(
           [
-            'packs/fruits/apples/app/services/mcintosh.rb',
-            'packs/fruits/apples/spec/services/mcintosh_spec.rb',
+            "packs/fruits/apples/app/services/mcintosh.rb",
+            "packs/fruits/apples/spec/services/mcintosh_spec.rb",
           ]
         )
       end
     end
 
-    describe 'creating a TODO.md inside app/public' do
+    describe "creating a TODO.md inside app/public" do
       let(:expected_todo) do
         <<~TODO
           This directory holds your public API!
@@ -917,50 +917,50 @@ RSpec.describe Packs do
         TODO
       end
 
-      context 'app has no public dir' do
-        it 'adds a public directory' do
-          write_file('app/services/foo.rb')
-          write_package_yml('packs/organisms')
+      context "app has no public dir" do
+        it "adds a public directory" do
+          write_file("app/services/foo.rb")
+          write_package_yml("packs/organisms")
           Packs.move_to_pack!(
-            pack_name: 'packs/organisms',
-            paths_relative_to_root: ['app/services/foo.rb']
+            pack_name: "packs/organisms",
+            paths_relative_to_root: ["app/services/foo.rb"]
           )
 
-          expect(Pathname.new('packs/organisms/app/public/organisms').exist?).to be true
+          expect(Pathname.new("packs/organisms/app/public/organisms").exist?).to be true
         end
 
-        context 'pack not enforcing privacy' do
-          it 'does not add a TODO.md file' do
-            write_file('app/services/foo.rb')
-            write_package_yml('packs/organisms', enforce_privacy: false)
+        context "pack not enforcing privacy" do
+          it "does not add a TODO.md file" do
+            write_file("app/services/foo.rb")
+            write_package_yml("packs/organisms", enforce_privacy: false)
             Packs.move_to_pack!(
-              pack_name: 'packs/organisms',
-              paths_relative_to_root: ['app/services/foo.rb']
+              pack_name: "packs/organisms",
+              paths_relative_to_root: ["app/services/foo.rb"]
             )
 
-            todo_file = Pathname.new('packs/organisms/app/public/TODO.md')
+            todo_file = Pathname.new("packs/organisms/app/public/TODO.md")
             expect(todo_file.exist?).to be false
           end
         end
       end
 
-      context 'app with one file in public dir' do
-        it 'does not add a TODO.md file' do
-          write_file('packs/organisms/app/public/my_public_api.rb')
-          write_file('app/services/foo.rb')
-          write_package_yml('packs/organisms')
+      context "app with one file in public dir" do
+        it "does not add a TODO.md file" do
+          write_file("packs/organisms/app/public/my_public_api.rb")
+          write_file("app/services/foo.rb")
+          write_package_yml("packs/organisms")
           Packs.move_to_pack!(
-            pack_name: 'packs/organisms',
-            paths_relative_to_root: ['app/services/foo.rb']
+            pack_name: "packs/organisms",
+            paths_relative_to_root: ["app/services/foo.rb"]
           )
 
-          todo_file = Pathname.new('packs/organisms/app/public/TODO.md')
+          todo_file = Pathname.new("packs/organisms/app/public/TODO.md")
           expect(todo_file.exist?).to be false
         end
       end
     end
 
-    describe 'setting the README' do
+    describe "setting the README" do
       let(:expected_readme) do
         <<~EXPECTED
           Welcome to `packs/organisms`!
@@ -981,278 +981,278 @@ RSpec.describe Packs do
         EXPECTED
       end
 
-      it 'adds a README.md file as a placeholder' do
-        write_file('app/services/foo.rb')
-        write_package_yml('packs/organisms')
+      it "adds a README.md file as a placeholder" do
+        write_file("app/services/foo.rb")
+        write_package_yml("packs/organisms")
         Packs.move_to_pack!(
-          pack_name: 'packs/organisms',
-          paths_relative_to_root: ['app/services/foo.rb']
+          pack_name: "packs/organisms",
+          paths_relative_to_root: ["app/services/foo.rb"]
         )
 
-        actual_readme = ParsePackwerk.find('packs/organisms').directory.join('README.md')
+        actual_readme = ParsePackwerk.find("packs/organisms").directory.join("README.md")
         expect(actual_readme.read).to eq expected_readme
       end
 
-      context 'app has one pack with an outdated README_TODO.md' do
-        it 'deletes the README_TODO.md and adds a README' do
-          write_file('app/services/foo.rb')
-          write_package_yml('packs/organisms')
-          write_file('packs/organisms/README_TODO.md', 'This is outdated')
-          readme_todo = ParsePackwerk.find('packs/organisms').directory.join('README_TODO.md')
-          expect(readme_todo.read).to eq 'This is outdated'
+      context "app has one pack with an outdated README_TODO.md" do
+        it "deletes the README_TODO.md and adds a README" do
+          write_file("app/services/foo.rb")
+          write_package_yml("packs/organisms")
+          write_file("packs/organisms/README_TODO.md", "This is outdated")
+          readme_todo = ParsePackwerk.find("packs/organisms").directory.join("README_TODO.md")
+          expect(readme_todo.read).to eq "This is outdated"
           Packs.move_to_pack!(
-            pack_name: 'packs/organisms',
-            paths_relative_to_root: ['app/services/foo.rb']
+            pack_name: "packs/organisms",
+            paths_relative_to_root: ["app/services/foo.rb"]
           )
-          actual_readme = ParsePackwerk.find('packs/organisms').directory.join('README.md')
+          actual_readme = ParsePackwerk.find("packs/organisms").directory.join("README.md")
           expect(actual_readme.read).to eq expected_readme
           expect(readme_todo.exist?).to be false
         end
       end
 
-      context 'app has one pack with a README.md' do
-        it 'does not change the README.md file' do
-          write_file('app/services/foo.rb')
-          write_package_yml('packs/organisms')
-          write_file('packs/organisms/README.md', 'This is the original README.md')
-          actual_readme = ParsePackwerk.find('packs/organisms').directory.join('README.md')
+      context "app has one pack with a README.md" do
+        it "does not change the README.md file" do
+          write_file("app/services/foo.rb")
+          write_package_yml("packs/organisms")
+          write_file("packs/organisms/README.md", "This is the original README.md")
+          actual_readme = ParsePackwerk.find("packs/organisms").directory.join("README.md")
           Packs.move_to_pack!(
-            pack_name: 'packs/organisms',
-            paths_relative_to_root: ['app/services/foo.rb']
+            pack_name: "packs/organisms",
+            paths_relative_to_root: ["app/services/foo.rb"]
           )
-          expect(actual_readme.read).to eq 'This is the original README.md'
+          expect(actual_readme.read).to eq "This is the original README.md"
         end
       end
     end
   end
 
-  describe '.make_public!' do
-    it 'can make individual files in the monolith and their specs public' do
-      write_file('app/services/horse_like/donkey.rb')
-      write_file('spec/services/horse_like/donkey_spec.rb')
+  describe ".make_public!" do
+    it "can make individual files in the monolith and their specs public" do
+      write_file("app/services/horse_like/donkey.rb")
+      write_file("spec/services/horse_like/donkey_spec.rb")
 
       Packs.make_public!(
-        paths_relative_to_root: ['app/services/horse_like/donkey.rb']
+        paths_relative_to_root: ["app/services/horse_like/donkey.rb"]
       )
 
       expect_files_to_not_exist(
         [
-          'app/services/horse_like/donkey.rb',
-          'spec/services/horse_like/donkey_spec.rb',
+          "app/services/horse_like/donkey.rb",
+          "spec/services/horse_like/donkey_spec.rb",
         ]
       )
 
       expect_files_to_exist(
         [
-          'app/public/horse_like/donkey.rb',
-          'spec/public/horse_like/donkey_spec.rb',
+          "app/public/horse_like/donkey.rb",
+          "spec/public/horse_like/donkey_spec.rb",
         ]
       )
     end
 
     it 'makes a controller and its matching request spec public when spec/requests/<name>_spec.rb exists (name = controller minus "controller")' do
-      write_file('app/controllers/my_controller.rb')
-      write_file('spec/requests/my_spec.rb')
+      write_file("app/controllers/my_controller.rb")
+      write_file("spec/requests/my_spec.rb")
 
       Packs.make_public!(
-        paths_relative_to_root: ['app/controllers/my_controller.rb']
+        paths_relative_to_root: ["app/controllers/my_controller.rb"]
       )
 
       expect_files_to_not_exist(
         [
-          'app/controllers/my_controller.rb',
-          'spec/requests/my_spec.rb',
+          "app/controllers/my_controller.rb",
+          "spec/requests/my_spec.rb",
         ]
       )
 
       expect_files_to_exist(
         [
-          'app/public/my_controller.rb',
-          'spec/public/my_spec.rb',
+          "app/public/my_controller.rb",
+          "spec/public/my_spec.rb",
         ]
       )
     end
 
-    it 'can make directories in the monolith and their specs public' do
-      write_file('app/services/fish_like/small_ones/goldfish.rb')
-      write_file('app/services/fish_like/small_ones/seahorse.rb')
-      write_file('app/services/fish_like/big_ones/whale.rb')
-      write_file('spec/services/fish_like/big_ones/whale_spec.rb')
+    it "can make directories in the monolith and their specs public" do
+      write_file("app/services/fish_like/small_ones/goldfish.rb")
+      write_file("app/services/fish_like/small_ones/seahorse.rb")
+      write_file("app/services/fish_like/big_ones/whale.rb")
+      write_file("spec/services/fish_like/big_ones/whale_spec.rb")
 
       Packs.make_public!(
-        paths_relative_to_root: ['app/services/fish_like']
+        paths_relative_to_root: ["app/services/fish_like"]
       )
 
       expect_files_to_not_exist(
         [
-          'app/services/fish_like/small_ones/goldfish.rb',
-          'app/services/fish_like/small_ones/seahorse.rb',
-          'app/services/fish_like/big_ones/whale.rb',
-          'spec/services/fish_like/big_ones/whale_spec.rb',
+          "app/services/fish_like/small_ones/goldfish.rb",
+          "app/services/fish_like/small_ones/seahorse.rb",
+          "app/services/fish_like/big_ones/whale.rb",
+          "spec/services/fish_like/big_ones/whale_spec.rb",
         ]
       )
 
       expect_files_to_exist(
         [
-          'app/public/fish_like/small_ones/goldfish.rb',
-          'app/public/fish_like/small_ones/seahorse.rb',
-          'app/public/fish_like/big_ones/whale.rb',
-          'spec/public/fish_like/big_ones/whale_spec.rb',
+          "app/public/fish_like/small_ones/goldfish.rb",
+          "app/public/fish_like/small_ones/seahorse.rb",
+          "app/public/fish_like/big_ones/whale.rb",
+          "spec/public/fish_like/big_ones/whale_spec.rb",
         ]
       )
     end
 
-    it 'can make files in a nested pack public' do
-      Packs.create_pack!(pack_name: 'packs/fruits/apples')
+    it "can make files in a nested pack public" do
+      Packs.create_pack!(pack_name: "packs/fruits/apples")
       ParsePackwerk.bust_cache!
-      write_file('packs/fruits/apples/app/services/apple.rb')
-      write_file('packs/fruits/apples/spec/services/apple_spec.rb')
+      write_file("packs/fruits/apples/app/services/apple.rb")
+      write_file("packs/fruits/apples/spec/services/apple_spec.rb")
 
       Packs.make_public!(
-        paths_relative_to_root: ['packs/fruits/apples/app/services/apple.rb']
+        paths_relative_to_root: ["packs/fruits/apples/app/services/apple.rb"]
       )
 
       expect_files_to_not_exist(
         [
-          'packs/fruits/apples/app/services/apple.rb',
-          'packs/fruits/apples/spec/services/apple_spec.rb',
+          "packs/fruits/apples/app/services/apple.rb",
+          "packs/fruits/apples/spec/services/apple_spec.rb",
         ]
       )
 
       expect_files_to_exist(
         [
-          'packs/fruits/apples/app/public/apple.rb',
-          'packs/fruits/apples/spec/public/apple_spec.rb',
+          "packs/fruits/apples/app/public/apple.rb",
+          "packs/fruits/apples/spec/public/apple_spec.rb",
         ]
       )
     end
 
-    context 'pack has empty public directory' do
-      it 'moves the file into the public directory' do
-        write_package_yml('packs/organisms')
-        write_file('packs/organisms/app/services/other_bird.rb')
-        write_file('packs/organisms/spec/services/other_bird_spec.rb')
+    context "pack has empty public directory" do
+      it "moves the file into the public directory" do
+        write_package_yml("packs/organisms")
+        write_file("packs/organisms/app/services/other_bird.rb")
+        write_file("packs/organisms/spec/services/other_bird_spec.rb")
 
         Packs.make_public!(
-          paths_relative_to_root: ['packs/organisms/app/services/other_bird.rb']
+          paths_relative_to_root: ["packs/organisms/app/services/other_bird.rb"]
         )
 
         expect_files_to_not_exist(
           [
-            'packs/organisms/app/services/other_bird.rb',
-            'packs/organisms/spec/services/other_bird_spec.rb',
+            "packs/organisms/app/services/other_bird.rb",
+            "packs/organisms/spec/services/other_bird_spec.rb",
           ]
         )
 
         expect_files_to_exist(
           [
-            'packs/organisms/app/public/other_bird.rb',
-            'packs/organisms/spec/public/other_bird_spec.rb',
+            "packs/organisms/app/public/other_bird.rb",
+            "packs/organisms/spec/public/other_bird_spec.rb",
           ]
         )
       end
 
-      it 'replaces the file in the top-level .rubocop_todo.yml' do
-        write_file('.rubocop.yml')
-        write_package_yml('packs/organisms')
+      it "replaces the file in the top-level .rubocop_todo.yml" do
+        write_file(".rubocop.yml")
+        write_package_yml("packs/organisms")
 
-        write_file('.rubocop_todo.yml', <<~CONTENTS)
+        write_file(".rubocop_todo.yml", <<~CONTENTS)
           ---
           Layout/BeginEndAlignment:
             Exclude:
             - packs/organisms/app/services/other_bird.rb
         CONTENTS
 
-        write_file('packs/organisms/app/services/other_bird.rb')
-        write_file('packs/organisms/spec/services/other_bird_spec.rb')
+        write_file("packs/organisms/app/services/other_bird.rb")
+        write_file("packs/organisms/spec/services/other_bird_spec.rb")
 
-        rubocop_todo = Pathname.new('.rubocop_todo.yml')
+        rubocop_todo = Pathname.new(".rubocop_todo.yml")
 
-        expect(rubocop_todo.read).to include 'packs/organisms/app/services/other_bird.rb'
-        expect(rubocop_todo.read).to_not include 'packs/organisms/app/public/other_bird.rb'
+        expect(rubocop_todo.read).to include "packs/organisms/app/services/other_bird.rb"
+        expect(rubocop_todo.read).not_to include "packs/organisms/app/public/other_bird.rb"
 
         Packs.make_public!(
-          paths_relative_to_root: ['packs/organisms/app/services/other_bird.rb'],
+          paths_relative_to_root: ["packs/organisms/app/services/other_bird.rb"],
           per_file_processors: [Packs::RubocopPostProcessor.new]
         )
 
-        expect(rubocop_todo.read).to_not include 'packs/organisms/app/services/other_bird.rb'
-        expect(rubocop_todo.read).to include 'packs/organisms/app/public/other_bird.rb'
+        expect(rubocop_todo.read).not_to include "packs/organisms/app/services/other_bird.rb"
+        expect(rubocop_todo.read).to include "packs/organisms/app/public/other_bird.rb"
       end
     end
 
-    context 'pack with one file in public dir' do
-      it 'moves the file into the public directory' do
-        write_package_yml('packs/organisms')
-        write_file('packs/organisms/app/public/swan.rb')
-        write_file('packs/organisms/app/services/other_bird.rb')
-        write_file('packs/organisms/spec/services/other_bird_spec.rb')
+    context "pack with one file in public dir" do
+      it "moves the file into the public directory" do
+        write_package_yml("packs/organisms")
+        write_file("packs/organisms/app/public/swan.rb")
+        write_file("packs/organisms/app/services/other_bird.rb")
+        write_file("packs/organisms/spec/services/other_bird_spec.rb")
 
         Packs.make_public!(
-          paths_relative_to_root: ['packs/organisms/app/services/other_bird.rb']
+          paths_relative_to_root: ["packs/organisms/app/services/other_bird.rb"]
         )
 
         expect_files_to_not_exist(
           [
-            'packs/organisms/app/services/other_bird.rb',
-            'packs/organisms/spec/services/other_bird_spec.rb',
+            "packs/organisms/app/services/other_bird.rb",
+            "packs/organisms/spec/services/other_bird_spec.rb",
           ]
         )
 
         expect_files_to_exist(
           [
-            'packs/organisms/app/public/swan.rb',
-            'packs/organisms/app/public/other_bird.rb',
-            'packs/organisms/spec/public/other_bird_spec.rb',
+            "packs/organisms/app/public/swan.rb",
+            "packs/organisms/app/public/other_bird.rb",
+            "packs/organisms/spec/public/other_bird_spec.rb",
           ]
         )
       end
     end
 
-    context 'pack is in gems' do
-      it 'moves the file into the public directory' do
-        write_package_yml('gems/my_gem')
-        write_file('gems/my_gem/app/public/my_gem_service.rb')
+    context "pack is in gems" do
+      it "moves the file into the public directory" do
+        write_package_yml("gems/my_gem")
+        write_file("gems/my_gem/app/public/my_gem_service.rb")
 
         Packs.make_public!(
-          paths_relative_to_root: ['gems/my_gem/app/services/my_gem_service.rb']
+          paths_relative_to_root: ["gems/my_gem/app/services/my_gem_service.rb"]
         )
 
-        expect_files_to_exist(['gems/my_gem/app/public/my_gem_service.rb'])
-        expect_files_to_not_exist(['gems/my_gem/app/services/my_gem_service.rb'])
+        expect_files_to_exist(["gems/my_gem/app/public/my_gem_service.rb"])
+        expect_files_to_not_exist(["gems/my_gem/app/services/my_gem_service.rb"])
       end
     end
 
-    context 'packs have files of the same name after making things public' do
-      it 'merges the set of files in common without overwriting' do
-        write_package_yml('packs/food')
+    context "packs have files of the same name after making things public" do
+      it "merges the set of files in common without overwriting" do
+        write_package_yml("packs/food")
 
-        write_file('packs/food/app/public/salad.rb')
-        write_file('packs/food/spec/public/salad_spec.rb')
-        write_file('packs/food/app/services/salad.rb')
-        write_file('packs/food/spec/services/salad_spec.rb')
-        write_file('packs/food/app/services/salad_dressing.rb')
-        write_file('packs/food/spec/services/salads/dressing_spec.rb')
+        write_file("packs/food/app/public/salad.rb")
+        write_file("packs/food/spec/public/salad_spec.rb")
+        write_file("packs/food/app/services/salad.rb")
+        write_file("packs/food/spec/services/salad_spec.rb")
+        write_file("packs/food/app/services/salad_dressing.rb")
+        write_file("packs/food/spec/services/salads/dressing_spec.rb")
 
         Packs.make_public!(
           paths_relative_to_root: [
-            'packs/food/app/services/salad.rb',
-            'packs/food/app/services/salad_dressing.rb',
+            "packs/food/app/services/salad.rb",
+            "packs/food/app/services/salad_dressing.rb",
           ]
         )
 
         expect_files_to_not_exist(
           [
-            'packs/food/app/services/salad_dressing.rb',
-            'packs/food/spec/services/salad_dressing_spec.rb',
+            "packs/food/app/services/salad_dressing.rb",
+            "packs/food/spec/services/salad_dressing_spec.rb",
           ]
         )
 
         expected_files_after = [
-          'packs/food/app/public/salad.rb',
-          'packs/food/spec/public/salad_spec.rb',
-          'packs/food/app/services/salad.rb',
-          'packs/food/spec/services/salad_spec.rb',
+          "packs/food/app/public/salad.rb",
+          "packs/food/spec/public/salad_spec.rb",
+          "packs/food/app/services/salad.rb",
+          "packs/food/spec/services/salad_spec.rb",
         ]
 
         expect_files_to_exist expected_files_after
@@ -1260,82 +1260,82 @@ RSpec.describe Packs do
     end
   end
 
-  describe '.add_dependency!' do
-    context 'pack has no dependencies' do
-      it 'adds the dependency and runs validate' do
-        write_package_yml('packs/other_pack')
+  describe ".add_dependency!" do
+    context "pack has no dependencies" do
+      it "adds the dependency and runs validate" do
+        write_package_yml("packs/other_pack")
 
-        expect(ParsePackwerk.find('.').dependencies).to eq([])
+        expect(ParsePackwerk.find(".").dependencies).to eq([])
         expect(Packs).to receive(:validate).and_return(true)
-        Packs.add_dependency!(pack_name: '.', dependency_name: 'packs/other_pack')
+        Packs.add_dependency!(pack_name: ".", dependency_name: "packs/other_pack")
         ParsePackwerk.bust_cache!
-        expect(ParsePackwerk.find('.').dependencies).to eq(['packs/other_pack'])
+        expect(ParsePackwerk.find(".").dependencies).to eq(["packs/other_pack"])
       end
     end
 
-    context 'pack has one dependency' do
-      it 'adds the dependency and runs validate' do
-        write_package_yml('.', dependencies: ['packs/foo'])
-        write_package_yml('packs/other_pack')
-        expect(ParsePackwerk.find('.').dependencies).to eq(['packs/foo'])
+    context "pack has one dependency" do
+      it "adds the dependency and runs validate" do
+        write_package_yml(".", dependencies: ["packs/foo"])
+        write_package_yml("packs/other_pack")
+        expect(ParsePackwerk.find(".").dependencies).to eq(["packs/foo"])
         expect(Packs).to receive(:validate).and_return(true)
-        Packs.add_dependency!(pack_name: '.', dependency_name: 'packs/other_pack')
+        Packs.add_dependency!(pack_name: ".", dependency_name: "packs/other_pack")
         ParsePackwerk.bust_cache!
-        expect(ParsePackwerk.find('.').dependencies).to eq(['packs/foo', 'packs/other_pack'])
+        expect(ParsePackwerk.find(".").dependencies).to eq(["packs/foo", "packs/other_pack"])
       end
     end
 
-    context 'pack has redundant dependency' do
-      it 'adds the dependency, removes the redundant one, and adds validate' do
-        write_package_yml('.', dependencies: ['packs/foo', 'packs/foo', 'packs/foo'])
-        write_package_yml('packs/other_pack')
-        expect(ParsePackwerk.find('.').dependencies).to eq(['packs/foo', 'packs/foo', 'packs/foo'])
+    context "pack has redundant dependency" do
+      it "adds the dependency, removes the redundant one, and adds validate" do
+        write_package_yml(".", dependencies: ["packs/foo", "packs/foo", "packs/foo"])
+        write_package_yml("packs/other_pack")
+        expect(ParsePackwerk.find(".").dependencies).to eq(["packs/foo", "packs/foo", "packs/foo"])
         expect(Packs).to receive(:validate).and_return(false)
-        Packs.add_dependency!(pack_name: '.', dependency_name: 'packs/other_pack')
+        Packs.add_dependency!(pack_name: ".", dependency_name: "packs/other_pack")
         ParsePackwerk.bust_cache!
-        expect(ParsePackwerk.find('.').dependencies).to eq(['packs/foo', 'packs/other_pack'])
+        expect(ParsePackwerk.find(".").dependencies).to eq(["packs/foo", "packs/other_pack"])
       end
     end
 
-    context 'pack has unsorted dependencies' do
-      it 'adds the dependency, sorts the other dependencies, and runs validate' do
-        write_package_yml('.', dependencies: ['packs/foo', 'packs/zoo', 'packs/boo'])
-        write_package_yml('packs/other_pack')
+    context "pack has unsorted dependencies" do
+      it "adds the dependency, sorts the other dependencies, and runs validate" do
+        write_package_yml(".", dependencies: ["packs/foo", "packs/zoo", "packs/boo"])
+        write_package_yml("packs/other_pack")
 
-        expect(ParsePackwerk.find('.').dependencies).to eq(['packs/foo', 'packs/zoo', 'packs/boo'])
+        expect(ParsePackwerk.find(".").dependencies).to eq(["packs/foo", "packs/zoo", "packs/boo"])
         expect(Packs).to receive(:validate).and_return(false)
-        Packs.add_dependency!(pack_name: '.', dependency_name: 'packs/other_pack')
+        Packs.add_dependency!(pack_name: ".", dependency_name: "packs/other_pack")
         ParsePackwerk.bust_cache!
-        expect(ParsePackwerk.find('.').dependencies).to eq(['packs/boo', 'packs/foo', 'packs/other_pack', 'packs/zoo'])
+        expect(ParsePackwerk.find(".").dependencies).to eq(["packs/boo", "packs/foo", "packs/other_pack", "packs/zoo"])
       end
     end
 
-    context 'new dependency does not exist' do
-      it 'raises an error and does not run validate' do
-        expect(ParsePackwerk.find('.').dependencies).to eq([])
-        expect(Packs).to_not receive(:validate)
-        expect { Packs.add_dependency!(pack_name: '.', dependency_name: 'packs/other_pack') }.to raise_error do |e|
-          expect(e.message).to eq 'Can not find package with name packs/other_pack. Make sure the argument is of the form `packs/my_pack/`'
+    context "new dependency does not exist" do
+      it "raises an error and does not run validate" do
+        expect(ParsePackwerk.find(".").dependencies).to eq([])
+        expect(Packs).not_to receive(:validate)
+        expect { Packs.add_dependency!(pack_name: ".", dependency_name: "packs/other_pack") }.to raise_error do |e|
+          expect(e.message).to eq "Can not find package with name packs/other_pack. Make sure the argument is of the form `packs/my_pack/`"
         end
       end
     end
 
-    context 'pack does not exist' do
-      it 'raises an error and does not run validate' do
-        expect(Packs).to_not receive(:validate)
-        expect { Packs.add_dependency!(pack_name: 'packs/other_pack', dependency_name: '.') }.to raise_error do |e|
-          expect(e.message).to eq 'Can not find package with name packs/other_pack. Make sure the argument is of the form `packs/my_pack/`'
+    context "pack does not exist" do
+      it "raises an error and does not run validate" do
+        expect(Packs).not_to receive(:validate)
+        expect { Packs.add_dependency!(pack_name: "packs/other_pack", dependency_name: ".") }.to raise_error do |e|
+          expect(e.message).to eq "Can not find package with name packs/other_pack. Make sure the argument is of the form `packs/my_pack/`"
         end
       end
     end
   end
 
-  describe 'move_to_parent!' do
-    it 'moves over all files and the package.yml' do
-      write_package_yml('packs/fruits')
-      write_package_yml('packs/apples', dependencies: ['packs/other_pack'], metadata: { 'custom_field' => 'custom value' })
+  describe "move_to_parent!" do
+    it "moves over all files and the package.yml" do
+      write_package_yml("packs/fruits")
+      write_package_yml("packs/apples", dependencies: ["packs/other_pack"], metadata: { "custom_field" => "custom value" })
 
-      write_file('packs/apples/package_todo.yml', <<~CONTENTS)
+      write_file("packs/apples/package_todo.yml", <<~CONTENTS)
         ---
         ".":
           "SomeConstant":
@@ -1345,83 +1345,83 @@ RSpec.describe Packs do
             - packs/apples/app/services/apple.rb
       CONTENTS
 
-      write_file('packs/apples/app/services/apples/some_yml.yml')
-      write_file('packs/apples/app/services/apples.rb')
-      write_file('packs/apples/app/services/apples/foo.rb')
-      write_file('packs/apples/README.md')
+      write_file("packs/apples/app/services/apples/some_yml.yml")
+      write_file("packs/apples/app/services/apples.rb")
+      write_file("packs/apples/app/services/apples/foo.rb")
+      write_file("packs/apples/README.md")
 
       Packs.move_to_parent!(
-        pack_name: 'packs/apples',
-        parent_name: 'packs/fruits'
+        pack_name: "packs/apples",
+        parent_name: "packs/fruits"
       )
 
       ParsePackwerk.bust_cache!
 
-      expect(ParsePackwerk.find('packs/apples')).to be_nil
-      actual_package = ParsePackwerk.find('packs/fruits/apples')
-      expect(actual_package).to_not be_nil
-      expect(actual_package.metadata['custom_field']).to eq 'custom value'
-      expect(actual_package.dependencies).to eq(['packs/other_pack'])
+      expect(ParsePackwerk.find("packs/apples")).to be_nil
+      actual_package = ParsePackwerk.find("packs/fruits/apples")
+      expect(actual_package).not_to be_nil
+      expect(actual_package.metadata["custom_field"]).to eq "custom value"
+      expect(actual_package.dependencies).to eq(["packs/other_pack"])
 
       expect_files_to_exist(
         [
-          'packs/fruits/apples/app/services/apples/some_yml.yml',
-          'packs/fruits/apples/app/services/apples.rb',
-          'packs/fruits/apples/app/services/apples/foo.rb',
-          'packs/fruits/apples/README.md',
+          "packs/fruits/apples/app/services/apples/some_yml.yml",
+          "packs/fruits/apples/app/services/apples.rb",
+          "packs/fruits/apples/app/services/apples/foo.rb",
+          "packs/fruits/apples/README.md",
         ]
       )
 
       expect_files_to_not_exist(
         [
-          'packs/apples/app/services/apples/some_yml.yml',
-          'packs/apples/app/services/apples.rb',
-          'packs/apples/app/services/apples/foo.rb',
-          'packs/apples/package.yml',
-          'packs/apples/package_todo.yml',
-          'packs/apples/README.md',
+          "packs/apples/app/services/apples/some_yml.yml",
+          "packs/apples/app/services/apples.rb",
+          "packs/apples/app/services/apples/foo.rb",
+          "packs/apples/package.yml",
+          "packs/apples/package_todo.yml",
+          "packs/apples/README.md",
         ]
       )
 
-      expect(Pathname.new('packs/apples')).to exist
+      expect(Pathname.new("packs/apples")).to exist
 
-      expect(ParsePackwerk.find('packs/fruits').dependencies).to eq(['packs/fruits/apples'])
+      expect(ParsePackwerk.find("packs/fruits").dependencies).to eq(["packs/fruits/apples"])
     end
 
-    it 'updates ignored_dependencies in all package.yml' do
-      write_package_yml('packs/fruits')
-      write_package_yml('packs/apples', dependencies: ['packs/other_pack'], metadata: { 'custom_field' => 'custom value' })
-      write_package_yml('packs/turtles', config: { 'ignored_dependencies' => ['packs/apples'] })
+    it "updates ignored_dependencies in all package.yml" do
+      write_package_yml("packs/fruits")
+      write_package_yml("packs/apples", dependencies: ["packs/other_pack"], metadata: { "custom_field" => "custom value" })
+      write_package_yml("packs/turtles", config: { "ignored_dependencies" => ["packs/apples"] })
 
       Packs.move_to_parent!(
-        pack_name: 'packs/apples',
-        parent_name: 'packs/fruits'
+        pack_name: "packs/apples",
+        parent_name: "packs/fruits"
       )
 
       ParsePackwerk.bust_cache!
 
-      expect(ParsePackwerk.find('packs/turtles').config['ignored_dependencies']).to eq(['packs/fruits/apples'])
+      expect(ParsePackwerk.find("packs/turtles").config["ignored_dependencies"]).to eq(["packs/fruits/apples"])
     end
 
-    context 'when the pack is an ignored dependency of the parent pack' do
-      it 'does not add a dependency' do
-        write_package_yml('packs/fruits', config: { 'ignored_dependencies' => ['packs/apples'] })
-        write_package_yml('packs/apples', dependencies: ['packs/other_pack'], metadata: { 'custom_field' => 'custom value' })
+    context "when the pack is an ignored dependency of the parent pack" do
+      it "does not add a dependency" do
+        write_package_yml("packs/fruits", config: { "ignored_dependencies" => ["packs/apples"] })
+        write_package_yml("packs/apples", dependencies: ["packs/other_pack"], metadata: { "custom_field" => "custom value" })
 
         Packs.move_to_parent!(
-          pack_name: 'packs/apples',
-          parent_name: 'packs/fruits'
+          pack_name: "packs/apples",
+          parent_name: "packs/fruits"
         )
 
         ParsePackwerk.bust_cache!
 
-        expect(ParsePackwerk.find('packs/fruits').config['ignored_dependencies']).to eq(['packs/fruits/apples'])
-        expect(ParsePackwerk.find('packs/fruits').dependencies).to be_empty
+        expect(ParsePackwerk.find("packs/fruits").config["ignored_dependencies"]).to eq(["packs/fruits/apples"])
+        expect(ParsePackwerk.find("packs/fruits").dependencies).to be_empty
       end
     end
 
-    it 'gives some helpful output to users' do
-      logged_output = ''
+    it "gives some helpful output to users" do
+      logged_output = ""
 
       expect(Packs::Logging).to receive(:out).at_least(:once) do |string|
         logged_output += Rainbow.uncolor(string)
@@ -1433,13 +1433,13 @@ RSpec.describe Packs do
         logged_output += "\n"
       end
 
-      write_package_yml('packs/fruits')
-      write_package_yml('packs/apples')
-      write_file('packs/apples/app/services/apples/foo.rb')
+      write_package_yml("packs/fruits")
+      write_package_yml("packs/apples")
+      write_file("packs/apples/app/services/apples/foo.rb")
 
       Packs.move_to_parent!(
-        pack_name: 'packs/apples',
-        parent_name: 'packs/fruits'
+        pack_name: "packs/apples",
+        parent_name: "packs/fruits"
       )
 
       expect(logged_output).to eq <<~OUTPUT
@@ -1467,26 +1467,26 @@ RSpec.describe Packs do
       OUTPUT
     end
 
-    it 'rewrites other packs package.yml files to point to the new nested package' do
-      write_package_yml('packs/fruits', dependencies: ['packs/apples'])
-      write_package_yml('packs/other_pack', dependencies: ['packs/apples', 'packs/something_else'])
-      write_package_yml('packs/apples')
+    it "rewrites other packs package.yml files to point to the new nested package" do
+      write_package_yml("packs/fruits", dependencies: ["packs/apples"])
+      write_package_yml("packs/other_pack", dependencies: ["packs/apples", "packs/something_else"])
+      write_package_yml("packs/apples")
 
       Packs.move_to_parent!(
-        pack_name: 'packs/apples',
-        parent_name: 'packs/fruits'
+        pack_name: "packs/apples",
+        parent_name: "packs/fruits"
       )
 
       ParsePackwerk.bust_cache!
 
-      expect(ParsePackwerk.find('packs/fruits').dependencies).to eq(['packs/fruits/apples'])
-      expect(ParsePackwerk.find('packs/other_pack').dependencies).to eq(['packs/fruits/apples', 'packs/something_else'])
+      expect(ParsePackwerk.find("packs/fruits").dependencies).to eq(["packs/fruits/apples"])
+      expect(ParsePackwerk.find("packs/other_pack").dependencies).to eq(["packs/fruits/apples", "packs/something_else"])
     end
 
-    it 'updates sorbet config to point at the new spec location' do
-      write_package_yml('packs/fruits')
-      write_package_yml('packs/apples')
-      write_file('sorbet/config', <<~CONTENTS)
+    it "updates sorbet config to point at the new spec location" do
+      write_package_yml("packs/fruits")
+      write_package_yml("packs/apples")
+      write_file("sorbet/config", <<~CONTENTS)
         --dir
         .
         --ignore=/packs/other_pack/spec
@@ -1494,13 +1494,13 @@ RSpec.describe Packs do
       CONTENTS
 
       Packs.move_to_parent!(
-        pack_name: 'packs/apples',
-        parent_name: 'packs/fruits'
+        pack_name: "packs/apples",
+        parent_name: "packs/fruits"
       )
 
       ParsePackwerk.bust_cache!
 
-      expect(Pathname.new('sorbet/config').read).to eq <<~CONTENTS
+      expect(Pathname.new("sorbet/config").read).to eq <<~CONTENTS
         --dir
         .
         --ignore=/packs/other_pack/spec
@@ -1508,135 +1508,135 @@ RSpec.describe Packs do
       CONTENTS
     end
 
-    context 'parent pack does not already exist' do
-      it 'creates it' do
+    context "parent pack does not already exist" do
+      it "creates it" do
         # Parent pack does not exist!
         # write_package_yml('packs/fruits')
 
-        write_package_yml('packs/apples')
+        write_package_yml("packs/apples")
 
         Packs.move_to_parent!(
-          pack_name: 'packs/apples',
-          parent_name: 'packs/fruits'
+          pack_name: "packs/apples",
+          parent_name: "packs/fruits"
         )
 
         ParsePackwerk.bust_cache!
-        expect(Pathname.new('packs/apples')).to exist
-        expect(ParsePackwerk.find('packs/fruits').dependencies).to eq(['packs/fruits/apples'])
+        expect(Pathname.new("packs/apples")).to exist
+        expect(ParsePackwerk.find("packs/fruits").dependencies).to eq(["packs/fruits/apples"])
       end
     end
 
-    describe 'RubocopPostProcessor' do
-      it 'modifies an application-specific file, .rubocop_todo.yml, correctly' do
-        write_file('.rubocop.yml')
+    describe "RubocopPostProcessor" do
+      it "modifies an application-specific file, .rubocop_todo.yml, correctly" do
+        write_file(".rubocop.yml")
 
-        write_file('.rubocop_todo.yml', <<~CONTENTS)
+        write_file(".rubocop_todo.yml", <<~CONTENTS)
           ---
           Layout/BeginEndAlignment:
             Exclude:
             - packs/foo/app/services/foo.rb
         CONTENTS
 
-        before_rubocop_todo = YAML.load_file(Pathname.new('.rubocop_todo.yml'))
+        before_rubocop_todo = YAML.load_file(Pathname.new(".rubocop_todo.yml"))
 
-        expect(before_rubocop_todo).to eq({ 'Layout/BeginEndAlignment' => { 'Exclude' => ['packs/foo/app/services/foo.rb'] } })
+        expect(before_rubocop_todo).to eq({ "Layout/BeginEndAlignment" => { "Exclude" => ["packs/foo/app/services/foo.rb"] } })
 
-        write_file('packs/foo/app/services/foo.rb')
-        Packs.create_pack!(pack_name: 'packs/bar')
-        Packs.create_pack!(pack_name: 'packs/foo')
+        write_file("packs/foo/app/services/foo.rb")
+        Packs.create_pack!(pack_name: "packs/bar")
+        Packs.create_pack!(pack_name: "packs/foo")
         ParsePackwerk.bust_cache!
         Packs.move_to_parent!(
-          pack_name: 'packs/foo',
-          parent_name: 'packs/bar',
+          pack_name: "packs/foo",
+          parent_name: "packs/bar",
           per_file_processors: [Packs::RubocopPostProcessor.new]
         )
 
-        after_rubocop_todo = YAML.load_file(Pathname.new('.rubocop_todo.yml'))
-        expect(after_rubocop_todo).to eq({ 'Layout/BeginEndAlignment' => { 'Exclude' => ['packs/bar/foo/app/services/foo.rb'] } })
+        after_rubocop_todo = YAML.load_file(Pathname.new(".rubocop_todo.yml"))
+        expect(after_rubocop_todo).to eq({ "Layout/BeginEndAlignment" => { "Exclude" => ["packs/bar/foo/app/services/foo.rb"] } })
       end
     end
 
-    describe 'UpdateReferencesPostProcessor' do
+    describe "UpdateReferencesPostProcessor" do
       before do
-        write_file('.some_other_file.yml')
-        write_file('.some_other_file.yml', <<~CONTENTS)
+        write_file(".some_other_file.yml")
+        write_file(".some_other_file.yml", <<~CONTENTS)
           ignored_dependencies:
             - packs/foo/app/services/foo.rb
         CONTENTS
 
-        write_file('example_readme.md')
-        write_file('example_readme.md', <<~CONTENTS)
+        write_file("example_readme.md")
+        write_file("example_readme.md", <<~CONTENTS)
           an example referencing the path: packs/foo/app/services/foo.rb
         CONTENTS
 
-        write_file('kfile')
-        write_file('kfile', <<~CONTENTS)
+        write_file("kfile")
+        write_file("kfile", <<~CONTENTS)
           kim kardashian
         CONTENTS
       end
 
-      describe 'when ripgrep is installed' do
+      describe "when ripgrep is installed" do
         before do
           allow(Packs::UpdateReferencesPostProcessor).to receive(:ripgrep_enabled?).and_return(true)
         end
 
-        it 'modifies existing files that reference the origin pack\'s path correctly' do
-          before_update_reference_yml = YAML.load_file(Pathname.new('.some_other_file.yml'))
-          expect(before_update_reference_yml).to eq({ 'ignored_dependencies' => ['packs/foo/app/services/foo.rb'] })
+        it "modifies existing files that reference the origin pack's path correctly" do
+          before_update_reference_yml = YAML.load_file(Pathname.new(".some_other_file.yml"))
+          expect(before_update_reference_yml).to eq({ "ignored_dependencies" => ["packs/foo/app/services/foo.rb"] })
 
-          before_update_reference_readme = File.read('example_readme.md')
-          expect(before_update_reference_readme).to include('packs/foo/app/services/foo.rb')
+          before_update_reference_readme = File.read("example_readme.md")
+          expect(before_update_reference_readme).to include("packs/foo/app/services/foo.rb")
 
-          before_update_reference_kfile = File.read('kfile')
-          expect(before_update_reference_kfile).to include('kim kardashian')
+          before_update_reference_kfile = File.read("kfile")
+          expect(before_update_reference_kfile).to include("kim kardashian")
 
-          write_file('packs/foo/app/services/foo.rb')
-          Packs.create_pack!(pack_name: 'packs/bar')
-          Packs.create_pack!(pack_name: 'packs/foo')
+          write_file("packs/foo/app/services/foo.rb")
+          Packs.create_pack!(pack_name: "packs/bar")
+          Packs.create_pack!(pack_name: "packs/foo")
           ParsePackwerk.bust_cache!
           Packs.move_to_parent!(
-            pack_name: 'packs/foo',
-            parent_name: 'packs/bar',
+            pack_name: "packs/foo",
+            parent_name: "packs/bar",
             per_file_processors: [Packs::UpdateReferencesPostProcessor.new]
           )
 
-          after_update_reference_yml = YAML.load_file(Pathname.new('.some_other_file.yml'))
-          expect(after_update_reference_yml).to eq({ 'ignored_dependencies' => ['packs/bar/foo/app/services/foo.rb'] })
-          after_update_reference_readme = File.read('example_readme.md')
-          expect(after_update_reference_readme).to include('packs/bar/foo/app/services/foo.rb')
-          after_update_reference_kfile = File.read('kfile')
+          after_update_reference_yml = YAML.load_file(Pathname.new(".some_other_file.yml"))
+          expect(after_update_reference_yml).to eq({ "ignored_dependencies" => ["packs/bar/foo/app/services/foo.rb"] })
+          after_update_reference_readme = File.read("example_readme.md")
+          expect(after_update_reference_readme).to include("packs/bar/foo/app/services/foo.rb")
+          after_update_reference_kfile = File.read("kfile")
           expect(after_update_reference_kfile).to eq("kim kardashian\n")
         end
       end
 
-      describe 'when ripgrep is not installed' do
+      describe "when ripgrep is not installed" do
         before do
           allow(Packs::UpdateReferencesPostProcessor).to receive(:ripgrep_enabled?).and_return(false)
         end
 
-        it 'modifies existing files with ruby and tells the user to install ripgrep' do
-          before_update_reference_yml = YAML.load_file(Pathname.new('.some_other_file.yml'))
-          expect(before_update_reference_yml).to eq({ 'ignored_dependencies' => ['packs/foo/app/services/foo.rb'] })
+        it "modifies existing files with ruby and tells the user to install ripgrep" do
+          before_update_reference_yml = YAML.load_file(Pathname.new(".some_other_file.yml"))
+          expect(before_update_reference_yml).to eq({ "ignored_dependencies" => ["packs/foo/app/services/foo.rb"] })
 
-          before_update_reference_readme = File.read('example_readme.md')
-          expect(before_update_reference_readme).to include('packs/foo/app/services/foo.rb')
+          before_update_reference_readme = File.read("example_readme.md")
+          expect(before_update_reference_readme).to include("packs/foo/app/services/foo.rb")
 
-          before_update_reference_kfile = File.read('kfile')
-          expect(before_update_reference_kfile).to include('kim kardashian')
-          logged_output = ''
+          before_update_reference_kfile = File.read("kfile")
+          expect(before_update_reference_kfile).to include("kim kardashian")
+          logged_output = ""
 
           expect(Packs::Logging).to receive(:print).at_least(:once) do |string|
             logged_output += string
             logged_output += "\n"
           end
 
-          write_file('packs/foo/app/services/foo.rb')
-          Packs.create_pack!(pack_name: 'packs/bar')
-          Packs.create_pack!(pack_name: 'packs/foo')
+          write_file("packs/foo/app/services/foo.rb")
+          Packs.create_pack!(pack_name: "packs/bar")
+          Packs.create_pack!(pack_name: "packs/foo")
           ParsePackwerk.bust_cache!
           Packs.move_to_parent!(
-            pack_name: 'packs/foo',
-            parent_name: 'packs/bar',
+            pack_name: "packs/foo",
+            parent_name: "packs/bar",
             per_file_processors: [Packs::UpdateReferencesPostProcessor.new]
           )
 
@@ -1645,23 +1645,23 @@ RSpec.describe Packs do
           OUTPUT
           expect(logged_output).to include expected_logged_output
 
-          after_update_reference_yml = YAML.load_file(Pathname.new('.some_other_file.yml'))
-          expect(after_update_reference_yml).to eq({ 'ignored_dependencies' => ['packs/bar/foo/app/services/foo.rb'] })
-          after_update_reference_readme = File.read('example_readme.md')
-          expect(after_update_reference_readme).to include('packs/bar/foo/app/services/foo.rb')
-          after_update_reference_kfile = File.read('kfile')
+          after_update_reference_yml = YAML.load_file(Pathname.new(".some_other_file.yml"))
+          expect(after_update_reference_yml).to eq({ "ignored_dependencies" => ["packs/bar/foo/app/services/foo.rb"] })
+          after_update_reference_readme = File.read("example_readme.md")
+          expect(after_update_reference_readme).to include("packs/bar/foo/app/services/foo.rb")
+          after_update_reference_kfile = File.read("kfile")
           expect(after_update_reference_kfile).to eq("kim kardashian\n")
         end
       end
     end
   end
 
-  describe 'move_to_folder!' do
-    it 'moves over all files and the package.yml' do
-      write_package_yml('packs/fruits')
-      write_package_yml('packs/apples', dependencies: ['packs/other_pack'], metadata: { 'custom_field' => 'custom value' })
+  describe "move_to_folder!" do
+    it "moves over all files and the package.yml" do
+      write_package_yml("packs/fruits")
+      write_package_yml("packs/apples", dependencies: ["packs/other_pack"], metadata: { "custom_field" => "custom value" })
 
-      write_file('packs/apples/package_todo.yml', <<~CONTENTS)
+      write_file("packs/apples/package_todo.yml", <<~CONTENTS)
         ---
         ".":
           "SomeConstant":
@@ -1671,83 +1671,83 @@ RSpec.describe Packs do
             - packs/apples/app/services/apple.rb
       CONTENTS
 
-      write_file('packs/apples/app/services/apples/some_yml.yml')
-      write_file('packs/apples/app/services/apples.rb')
-      write_file('packs/apples/app/services/apples/foo.rb')
-      write_file('packs/apples/README.md')
+      write_file("packs/apples/app/services/apples/some_yml.yml")
+      write_file("packs/apples/app/services/apples.rb")
+      write_file("packs/apples/app/services/apples/foo.rb")
+      write_file("packs/apples/README.md")
 
       Packs.move_to_folder!(
-        pack_name: 'packs/apples',
-        destination: 'packs/fruits'
+        pack_name: "packs/apples",
+        destination: "packs/fruits"
       )
 
       ParsePackwerk.bust_cache!
 
-      expect(ParsePackwerk.find('packs/apples')).to be_nil
-      actual_package = ParsePackwerk.find('packs/fruits/apples')
-      expect(actual_package).to_not be_nil
-      expect(actual_package.metadata['custom_field']).to eq 'custom value'
-      expect(actual_package.dependencies).to eq(['packs/other_pack'])
+      expect(ParsePackwerk.find("packs/apples")).to be_nil
+      actual_package = ParsePackwerk.find("packs/fruits/apples")
+      expect(actual_package).not_to be_nil
+      expect(actual_package.metadata["custom_field"]).to eq "custom value"
+      expect(actual_package.dependencies).to eq(["packs/other_pack"])
 
       expect_files_to_exist(
         [
-          'packs/fruits/apples/app/services/apples/some_yml.yml',
-          'packs/fruits/apples/app/services/apples.rb',
-          'packs/fruits/apples/app/services/apples/foo.rb',
-          'packs/fruits/apples/README.md',
+          "packs/fruits/apples/app/services/apples/some_yml.yml",
+          "packs/fruits/apples/app/services/apples.rb",
+          "packs/fruits/apples/app/services/apples/foo.rb",
+          "packs/fruits/apples/README.md",
         ]
       )
 
       expect_files_to_not_exist(
         [
-          'packs/apples/app/services/apples/some_yml.yml',
-          'packs/apples/app/services/apples.rb',
-          'packs/apples/app/services/apples/foo.rb',
-          'packs/apples/package.yml',
-          'packs/apples/package_todo.yml',
-          'packs/apples/README.md',
+          "packs/apples/app/services/apples/some_yml.yml",
+          "packs/apples/app/services/apples.rb",
+          "packs/apples/app/services/apples/foo.rb",
+          "packs/apples/package.yml",
+          "packs/apples/package_todo.yml",
+          "packs/apples/README.md",
         ]
       )
 
-      expect(Pathname.new('packs/apples')).to exist
-      expect(Pathname.new('packs/fruits/apples')).to exist
+      expect(Pathname.new("packs/apples")).to exist
+      expect(Pathname.new("packs/fruits/apples")).to exist
     end
 
-    it 'updates ignored_dependencies in all package.yml' do
-      write_package_yml('packs/fruits')
-      write_package_yml('packs/apples', dependencies: ['packs/other_pack'], metadata: { 'custom_field' => 'custom value' })
-      write_package_yml('packs/turtles', config: { 'ignored_dependencies' => ['packs/apples'] })
+    it "updates ignored_dependencies in all package.yml" do
+      write_package_yml("packs/fruits")
+      write_package_yml("packs/apples", dependencies: ["packs/other_pack"], metadata: { "custom_field" => "custom value" })
+      write_package_yml("packs/turtles", config: { "ignored_dependencies" => ["packs/apples"] })
 
       Packs.move_to_folder!(
-        pack_name: 'packs/apples',
-        destination: 'packs/fruits'
+        pack_name: "packs/apples",
+        destination: "packs/fruits"
       )
 
       ParsePackwerk.bust_cache!
 
-      expect(ParsePackwerk.find('packs/turtles').config['ignored_dependencies']).to eq(['packs/fruits/apples'])
+      expect(ParsePackwerk.find("packs/turtles").config["ignored_dependencies"]).to eq(["packs/fruits/apples"])
     end
 
-    it 'rewrites other packs package.yml files to point to the new nested package' do
-      write_package_yml('packs/fruits', dependencies: ['packs/apples'])
-      write_package_yml('packs/other_pack', dependencies: ['packs/apples', 'packs/something_else'])
-      write_package_yml('packs/apples')
+    it "rewrites other packs package.yml files to point to the new nested package" do
+      write_package_yml("packs/fruits", dependencies: ["packs/apples"])
+      write_package_yml("packs/other_pack", dependencies: ["packs/apples", "packs/something_else"])
+      write_package_yml("packs/apples")
 
       Packs.move_to_folder!(
-        pack_name: 'packs/apples',
-        destination: 'packs/fruits'
+        pack_name: "packs/apples",
+        destination: "packs/fruits"
       )
 
       ParsePackwerk.bust_cache!
 
-      expect(ParsePackwerk.find('packs/fruits').dependencies).to eq(['packs/fruits/apples'])
-      expect(ParsePackwerk.find('packs/other_pack').dependencies).to eq(['packs/fruits/apples', 'packs/something_else'])
+      expect(ParsePackwerk.find("packs/fruits").dependencies).to eq(["packs/fruits/apples"])
+      expect(ParsePackwerk.find("packs/other_pack").dependencies).to eq(["packs/fruits/apples", "packs/something_else"])
     end
 
-    it 'updates sorbet config to point at the new spec location' do
-      write_package_yml('packs/fruits')
-      write_package_yml('packs/apples')
-      write_file('sorbet/config', <<~CONTENTS)
+    it "updates sorbet config to point at the new spec location" do
+      write_package_yml("packs/fruits")
+      write_package_yml("packs/apples")
+      write_file("sorbet/config", <<~CONTENTS)
         --dir
         .
         --ignore=/packs/other_pack/spec
@@ -1755,13 +1755,13 @@ RSpec.describe Packs do
       CONTENTS
 
       Packs.move_to_folder!(
-        pack_name: 'packs/apples',
-        destination: 'packs/fruits'
+        pack_name: "packs/apples",
+        destination: "packs/fruits"
       )
 
       ParsePackwerk.bust_cache!
 
-      expect(Pathname.new('sorbet/config').read).to eq <<~CONTENTS
+      expect(Pathname.new("sorbet/config").read).to eq <<~CONTENTS
         --dir
         .
         --ignore=/packs/other_pack/spec
@@ -1769,55 +1769,55 @@ RSpec.describe Packs do
       CONTENTS
     end
 
-    it 'does not create a package.yml in the target folder' do
-      write_package_yml('packs/apples')
+    it "does not create a package.yml in the target folder" do
+      write_package_yml("packs/apples")
 
       Packs.move_to_folder!(
-        pack_name: 'packs/apples',
-        destination: 'packs/fruits'
+        pack_name: "packs/apples",
+        destination: "packs/fruits"
       )
 
       ParsePackwerk.bust_cache!
 
-      expect(Pathname.new('packs/fruits/package.yml')).not_to exist
+      expect(Pathname.new("packs/fruits/package.yml")).not_to exist
     end
 
-    it 'does not modify a package.yml in the target folder if one already exists' do
-      write_package_yml('packs/apples')
-      write_package_yml('packs/fruits')
+    it "does not modify a package.yml in the target folder if one already exists" do
+      write_package_yml("packs/apples")
+      write_package_yml("packs/fruits")
 
-      expected = File.read('packs/fruits/package.yml')
+      expected = File.read("packs/fruits/package.yml")
 
       Packs.move_to_folder!(
-        pack_name: 'packs/apples',
-        destination: 'packs/fruits'
+        pack_name: "packs/apples",
+        destination: "packs/fruits"
       )
 
       ParsePackwerk.bust_cache!
 
-      expect(Pathname.new('packs/fruits/package.yml')).to exist
-      expect(File.read('packs/fruits/package.yml')).to eq(expected)
+      expect(Pathname.new("packs/fruits/package.yml")).to exist
+      expect(File.read("packs/fruits/package.yml")).to eq(expected)
     end
   end
 
-  describe 'lint_package_todo_yml_files!' do
-    context 'no diff after running update-todo' do
-      it 'exits successfully' do
+  describe "lint_package_todo_yml_files!" do
+    context "no diff after running update-todo" do
+      it "exits successfully" do
         expect(Packs).to receive(:update).and_return(true)
         expect(Packs.const_get(:Private)).to receive(:exit_with).with(true)
-        expect(Packs.const_get(:Private)).to_not receive(:puts)
+        expect(Packs.const_get(:Private)).not_to receive(:puts)
         Packs.lint_package_todo_yml_files!
       end
     end
 
-    context 'some stale violations removed after running update-todo' do
-      it 'exits in a failure' do
-        write_file('packs/my_pack/package.yml', <<~CONTENTS)
+    context "some stale violations removed after running update-todo" do
+      it "exits in a failure" do
+        write_file("packs/my_pack/package.yml", <<~CONTENTS)
           enforce_privacy: true
           enforce_dependencies: true
         CONTENTS
 
-        write_file('packs/my_pack/package_todo.yml', <<~CONTENTS)
+        write_file("packs/my_pack/package_todo.yml", <<~CONTENTS)
           ---
           packs/my_other_pack:
             "::SomeConstant":
@@ -1829,7 +1829,7 @@ RSpec.describe Packs do
         CONTENTS
 
         expect(Packs).to receive(:update) do
-          write_file('packs/my_pack/package_todo.yml', <<~CONTENTS)
+          write_file("packs/my_pack/package_todo.yml", <<~CONTENTS)
             ---
             packs/my_other_pack:
               "::SomeConstant":
@@ -1868,18 +1868,18 @@ RSpec.describe Packs do
       end
     end
 
-    context 'some formatting changes after running update-todo' do
-      it 'exits in a failure' do
+    context "some formatting changes after running update-todo" do
+      it "exits in a failure" do
         callback_invocation = false
         Packs.configure do |config|
           config.on_package_todo_lint_failure = -> (output) { callback_invocation = output }
         end
-        write_file('packs/my_pack/package.yml', <<~CONTENTS)
+        write_file("packs/my_pack/package.yml", <<~CONTENTS)
           enforce_privacy: true
           enforce_dependencies: true
         CONTENTS
 
-        write_file('packs/my_pack/package_todo.yml', <<~CONTENTS)
+        write_file("packs/my_pack/package_todo.yml", <<~CONTENTS)
           ---
           packs/my_other_pack:
             '::SomeConstant':
@@ -1891,7 +1891,7 @@ RSpec.describe Packs do
         CONTENTS
 
         expect(Packs).to receive(:update) do
-          write_file('packs/my_pack/package_todo.yml', <<~CONTENTS)
+          write_file("packs/my_pack/package_todo.yml", <<~CONTENTS)
             ---
             packs/my_other_pack:
               "::SomeConstant":
@@ -1930,15 +1930,15 @@ RSpec.describe Packs do
 
         expect(Packs.const_get(:Private)).to receive(:exit_with).with(false)
         Packs.lint_package_todo_yml_files!
-        expect(callback_invocation).to include('All `package_todo.yml` files must be up-to-date')
+        expect(callback_invocation).to include("All `package_todo.yml` files must be up-to-date")
       end
     end
   end
 
-  describe 'lint_package_yml_files!' do
-    context 'package has no linting issues' do
+  describe "lint_package_yml_files!" do
+    context "package has no linting issues" do
       before do
-        write_file('packs/my_pack/package.yml', <<~CONTENTS)
+        write_file("packs/my_pack/package.yml", <<~CONTENTS)
           enforce_dependencies: true
           enforce_privacy: true
           owner: Bar
@@ -1949,9 +1949,9 @@ RSpec.describe Packs do
         CONTENTS
       end
 
-      it 'produces no changes' do
+      it "produces no changes" do
         Packs.lint_package_yml_files!(Packs.all)
-        expect(Packs.find('packs/my_pack').yml.read).to eq <<~YML
+        expect(Packs.find("packs/my_pack").yml.read).to eq <<~YML
           enforce_dependencies: true
           enforce_privacy: true
           owner: Bar
@@ -1963,9 +1963,9 @@ RSpec.describe Packs do
       end
     end
 
-    context 'package has several linting issues' do
+    context "package has several linting issues" do
       before do
-        write_file('packs/my_pack/package.yml', <<~CONTENTS)
+        write_file("packs/my_pack/package.yml", <<~CONTENTS)
           enforce_visibility: true
           enforce_privacy: true
           enforce_dependencies: true
@@ -1991,9 +1991,9 @@ RSpec.describe Packs do
         CONTENTS
       end
 
-      it 'produces a linted version of the pack' do
+      it "produces a linted version of the pack" do
         Packs.lint_package_yml_files!(Packs.all)
-        expect(Packs.find('packs/my_pack').yml.read).to eq <<~YML
+        expect(Packs.find("packs/my_pack").yml.read).to eq <<~YML
           enforce_dependencies: true
           enforce_privacy: true
           enforce_visibility: true
@@ -2020,26 +2020,26 @@ RSpec.describe Packs do
       end
     end
 
-    context 'package has no owner' do
+    context "package has no owner" do
       before do
-        write_file('packs/my_pack/package.yml', <<~CONTENTS)
+        write_file("packs/my_pack/package.yml", <<~CONTENTS)
           enforce_dependencies: true
           enforce_privacy: true
         CONTENTS
       end
 
-      it 'produces no owner related changes' do
+      it "produces no owner related changes" do
         Packs.lint_package_yml_files!(Packs.all)
-        expect(Packs.find('packs/my_pack').yml.read).to eq <<~YML
+        expect(Packs.find("packs/my_pack").yml.read).to eq <<~YML
           enforce_dependencies: true
           enforce_privacy: true
         YML
       end
     end
 
-    context 'package has an owner specified in metadata' do
+    context "package has an owner specified in metadata" do
       before do
-        write_file('packs/my_pack/package.yml', <<~CONTENTS)
+        write_file("packs/my_pack/package.yml", <<~CONTENTS)
           enforce_privacy: true
           enforce_dependencies: true
           metadata:
@@ -2047,9 +2047,9 @@ RSpec.describe Packs do
         CONTENTS
       end
 
-      it 'moves owner to top-level key' do
+      it "moves owner to top-level key" do
         Packs.lint_package_yml_files!(Packs.all)
-        expect(Packs.find('packs/my_pack').yml.read).to eq <<~YML
+        expect(Packs.find("packs/my_pack").yml.read).to eq <<~YML
           enforce_dependencies: true
           enforce_privacy: true
           owner: My Team
@@ -2057,36 +2057,36 @@ RSpec.describe Packs do
       end
     end
 
-    context 'package has no metadata' do
+    context "package has no metadata" do
       before do
-        write_file('packs/my_pack/package.yml', <<~CONTENTS)
+        write_file("packs/my_pack/package.yml", <<~CONTENTS)
           enforce_privacy: true
           enforce_dependencies: true
           metadata:
         CONTENTS
       end
 
-      it 'removes metadata' do
+      it "removes metadata" do
         Packs.lint_package_yml_files!(Packs.all)
-        expect(Packs.find('packs/my_pack').yml.read).to eq <<~YML
+        expect(Packs.find("packs/my_pack").yml.read).to eq <<~YML
           enforce_dependencies: true
           enforce_privacy: true
         YML
       end
     end
 
-    context 'package has no dependencies' do
+    context "package has no dependencies" do
       before do
-        write_file('packs/my_pack/package.yml', <<~CONTENTS)
+        write_file("packs/my_pack/package.yml", <<~CONTENTS)
           enforce_privacy: true
           enforce_dependencies: true
           dependencies: []
         CONTENTS
       end
 
-      it 'removes dependencies' do
+      it "removes dependencies" do
         Packs.lint_package_yml_files!(Packs.all)
-        expect(Packs.find('packs/my_pack').yml.read).to eq <<~YML
+        expect(Packs.find("packs/my_pack").yml.read).to eq <<~YML
           enforce_dependencies: true
           enforce_privacy: true
         YML
@@ -2095,12 +2095,12 @@ RSpec.describe Packs do
   end
 
   # This will soon be moved into `query_packwerk`
-  describe 'query_packwerk' do
+  describe "query_packwerk" do
     before do
-      write_package_yml('packs/food')
-      write_package_yml('packs/organisms')
+      write_package_yml("packs/food")
+      write_package_yml("packs/organisms")
 
-      write_file('package_todo.yml', <<~CONTENTS)
+      write_file("package_todo.yml", <<~CONTENTS)
         # This file contains a list of dependencies that are not part of the long term plan for ..
         # We should generally work to reduce this list, but not at the expense of actually getting work done.
         #
@@ -2116,7 +2116,7 @@ RSpec.describe Packs do
             - random_monolith_file.rb
       CONTENTS
 
-      write_file('packs/food/package_todo.yml', <<~CONTENTS)
+      write_file("packs/food/package_todo.yml", <<~CONTENTS)
         # This file contains a list of dependencies that are not part of the long term plan for ..
         # We should generally work to reduce this list, but not at the expense of actually getting work done.
         #
@@ -2154,7 +2154,7 @@ RSpec.describe Packs do
             - packs/food/app/services/salad.rb
       CONTENTS
 
-      write_file('packs/organisms/package_todo.yml', <<~CONTENTS)
+      write_file("packs/organisms/package_todo.yml", <<~CONTENTS)
         # This file contains a list of dependencies that are not part of the long term plan for ..
         # We should generally work to reduce this list, but not at the expense of actually getting work done.
         #
@@ -2187,10 +2187,10 @@ RSpec.describe Packs do
       CONTENTS
     end
 
-    describe '.list_top_violations for privacy' do
+    describe ".list_top_violations for privacy" do
       let(:list_top_privacy_violations) do
         Packs.list_top_violations(
-          type: 'privacy',
+          type: "privacy",
           pack_name:,
           limit:
         )
@@ -2198,11 +2198,11 @@ RSpec.describe Packs do
 
       let(:limit) { 10 }
 
-      context 'analyzing the root pack' do
+      context "analyzing the root pack" do
         let(:pack_name) { ParsePackwerk::ROOT_PACKAGE_NAME }
 
-        it 'has the right output' do
-          logged_output = ''
+        it "has the right output" do
+          logged_output = ""
           expect(Packs::Logging).to receive(:print).at_least(:once) do |string|
             logged_output += string
             logged_output += "\n"
@@ -2222,11 +2222,11 @@ RSpec.describe Packs do
         end
       end
 
-      context 'analyzing packs/food' do
-        let(:pack_name) { 'packs/food' }
+      context "analyzing packs/food" do
+        let(:pack_name) { "packs/food" }
 
-        it 'has the right output' do
-          logged_output = ''
+        it "has the right output" do
+          logged_output = ""
           expect(Packs::Logging).to receive(:print).at_least(:once) do |string|
             logged_output += string
             logged_output += "\n"
@@ -2246,11 +2246,11 @@ RSpec.describe Packs do
         end
       end
 
-      context 'analyzing packs/organisms' do
-        let(:pack_name) { 'packs/organisms' }
+      context "analyzing packs/organisms" do
+        let(:pack_name) { "packs/organisms" }
 
-        it 'has the right output' do
-          logged_output = ''
+        it "has the right output" do
+          logged_output = ""
           expect(Packs::Logging).to receive(:print).at_least(:once) do |string|
             logged_output += string
             logged_output += "\n"
@@ -2276,11 +2276,11 @@ RSpec.describe Packs do
           expect(logged_output).to eq expected_logged_output
         end
 
-        context 'user has set a limit of 2' do
+        context "user has set a limit of 2" do
           let(:limit) { 2 }
 
-          it 'has the right output' do
-            logged_output = ''
+          it "has the right output" do
+            logged_output = ""
             expect(Packs::Logging).to receive(:print).at_least(:once) do |string|
               logged_output += string
               logged_output += "\n"
@@ -2304,11 +2304,11 @@ RSpec.describe Packs do
         end
       end
 
-      context 'analyzing a pack with a trailing slash in the name' do
-        let(:pack_name) { 'packs/food/' }
+      context "analyzing a pack with a trailing slash in the name" do
+        let(:pack_name) { "packs/food/" }
 
-        it 'has the right output' do
-          logged_output = ''
+        it "has the right output" do
+          logged_output = ""
           expect(Packs::Logging).to receive(:print).at_least(:once) do |string|
             logged_output += string
             logged_output += "\n"
@@ -2328,16 +2328,16 @@ RSpec.describe Packs do
         end
       end
 
-      context 'analyzing all packs' do
-        it 'has the right output' do
-          logged_output = ''
+      context "analyzing all packs" do
+        it "has the right output" do
+          logged_output = ""
           expect(Packs::Logging).to receive(:print).at_least(:once) do |string|
             logged_output += string
             logged_output += "\n"
           end
 
           Packs.list_top_violations(
-            type: 'privacy',
+            type: "privacy",
             pack_name: nil,
             limit:
           )
@@ -2372,10 +2372,10 @@ RSpec.describe Packs do
       end
     end
 
-    describe '.list_top_violations for dependency' do
+    describe ".list_top_violations for dependency" do
       let(:list_top_dependency_violations) do
         Packs.list_top_violations(
-          type: 'dependency',
+          type: "dependency",
           pack_name:,
           limit:
         )
@@ -2383,11 +2383,11 @@ RSpec.describe Packs do
 
       let(:limit) { 10 }
 
-      context 'analyzing the root pack' do
+      context "analyzing the root pack" do
         let(:pack_name) { ParsePackwerk::ROOT_PACKAGE_NAME }
 
-        it 'has the right output' do
-          logged_output = ''
+        it "has the right output" do
+          logged_output = ""
           expect(Packs::Logging).to receive(:print).at_least(:once) do |string|
             logged_output += string
             logged_output += "\n"
@@ -2407,11 +2407,11 @@ RSpec.describe Packs do
         end
       end
 
-      context 'analyzing packs/food' do
-        let(:pack_name) { 'packs/food' }
+      context "analyzing packs/food" do
+        let(:pack_name) { "packs/food" }
 
-        it 'has the right output' do
-          logged_output = ''
+        it "has the right output" do
+          logged_output = ""
           expect(Packs::Logging).to receive(:print).at_least(:once) do |string|
             logged_output += string
             logged_output += "\n"
@@ -2434,11 +2434,11 @@ RSpec.describe Packs do
         end
       end
 
-      context 'analyzing packs/organisms' do
-        let(:pack_name) { 'packs/organisms' }
+      context "analyzing packs/organisms" do
+        let(:pack_name) { "packs/organisms" }
 
-        it 'has the right output' do
-          logged_output = ''
+        it "has the right output" do
+          logged_output = ""
           expect(Packs::Logging).to receive(:print).at_least(:once) do |string|
             logged_output += string
             logged_output += "\n"
@@ -2464,11 +2464,11 @@ RSpec.describe Packs do
           expect(logged_output).to eq expected_logged_output
         end
 
-        context 'user has set a limit of 2' do
+        context "user has set a limit of 2" do
           let(:limit) { 2 }
 
-          it 'has the right output' do
-            logged_output = ''
+          it "has the right output" do
+            logged_output = ""
             expect(Packs::Logging).to receive(:print).at_least(:once) do |string|
               logged_output += string
               logged_output += "\n"
@@ -2492,11 +2492,11 @@ RSpec.describe Packs do
         end
       end
 
-      context 'analyzing a pack with a trailing slash in the name' do
-        let(:pack_name) { 'packs/food/' }
+      context "analyzing a pack with a trailing slash in the name" do
+        let(:pack_name) { "packs/food/" }
 
-        it 'has the right output' do
-          logged_output = ''
+        it "has the right output" do
+          logged_output = ""
           expect(Packs::Logging).to receive(:print).at_least(:once) do |string|
             logged_output += string
             logged_output += "\n"
@@ -2519,16 +2519,16 @@ RSpec.describe Packs do
         end
       end
 
-      context 'analyzing all packs' do
-        it 'has the right output' do
-          logged_output = ''
+      context "analyzing all packs" do
+        it "has the right output" do
+          logged_output = ""
           expect(Packs::Logging).to receive(:print).at_least(:once) do |string|
             logged_output += string
             logged_output += "\n"
           end
 
           Packs.list_top_violations(
-            type: 'dependency',
+            type: "dependency",
             pack_name: nil,
             limit:
           )

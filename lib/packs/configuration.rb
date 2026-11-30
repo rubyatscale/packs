@@ -1,15 +1,15 @@
 # typed: strict
 # frozen_string_literal: true
 
-require_relative 'user_event_logger'
-require_relative 'default_user_event_logger'
+require_relative "user_event_logger"
+require_relative "default_user_event_logger"
 
 module Packs
   class Configuration
     extend T::Sig
 
-    CONFIGURATION_PATHNAME = Pathname.new('packs.yml')
-    DEFAULT_README_TEMPLATE_PATHNAME = Pathname.new('README_TEMPLATE.md')
+    CONFIGURATION_PATHNAME = Pathname.new("packs.yml")
+    DEFAULT_README_TEMPLATE_PATHNAME = Pathname.new("README_TEMPLATE.md")
 
     sig { params(enforce_dependencies: T::Boolean).void }
     attr_writer :enforce_dependencies
@@ -54,7 +54,7 @@ module Packs
     def readme_template_pathname
       config_hash = CONFIGURATION_PATHNAME.exist? ? YAML.load_file(CONFIGURATION_PATHNAME) : {}
 
-      specified_readme_template_path = config_hash['readme_template_path']
+      specified_readme_template_path = config_hash["readme_template_path"]
       if specified_readme_template_path.nil?
         DEFAULT_README_TEMPLATE_PATHNAME
       else

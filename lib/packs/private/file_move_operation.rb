@@ -34,33 +34,33 @@ module Packs
       def self.destination_pathname_for_new_public_api(origin_pathname)
         origin_pack = get_origin_pack(origin_pathname)
         if origin_pack
-          filepath_without_pack_name = origin_pathname.to_s.gsub("#{origin_pack.name}/", '')
+          filepath_without_pack_name = origin_pathname.to_s.gsub("#{origin_pack.name}/", "")
         else
           filepath_without_pack_name = origin_pathname.to_s
         end
 
         # We join the pack name with the rest of the path...
-        path_parts = filepath_without_pack_name.split('/')
+        path_parts = filepath_without_pack_name.split("/")
         Pathname.new(origin_pack&.name || ParsePackwerk::ROOT_PACKAGE_NAME).join(
           # ... keeping the "app" or "spec"
           T.must(path_parts[0]),
           # ... substituting "controllers," "services," etc. with "public"
-          'public',
+          "public",
           # ... then the rest is the same
-          T.must(path_parts[2..]).join('/')
+          T.must(path_parts[2..]).join("/")
           # and we take the cleanpath so `./app/...` becomes `app/...`
         ).cleanpath
       end
 
       sig { returns(T::Array[FileMoveOperation]) }
       def spec_file_move_operations
-        path_parts = filepath_without_pack_name.split('/')
+        path_parts = filepath_without_pack_name.split("/")
         folder = T.must(path_parts[0])
-        file_extension = T.must(filepath_without_pack_name.split('.').last)
+        file_extension = T.must(filepath_without_pack_name.split(".").last)
 
         # This could probably be implemented by some "strategy pattern" where different extension types are handled by different helpers
         # Such a thing could also include, for example, when moving a controller, moving its ERB view too.
-        if folder == 'app'
+        if folder == "app"
           new_origin_pathname = spec_pathname_for_app(origin_pathname, file_extension)
           new_destination_pathname = spec_pathname_for_app(destination_pathname, file_extension)
         else
@@ -87,7 +87,7 @@ module Packs
       sig { params(filepath: Pathname, pack: T.nilable(Packs::Pack)).returns(String) }
       def self.get_filepath_without_pack_name(filepath, pack)
         if pack
-          filepath.to_s.gsub("#{pack.name}/", '')
+          filepath.to_s.gsub("#{pack.name}/", "")
         else
           filepath.to_s
         end
@@ -103,9 +103,9 @@ module Packs
       sig { params(pathname: Pathname, file_extension: String).returns(Pathname) }
       def spec_pathname_for_app(pathname, file_extension)
         pathname
-          .sub('/app/', '/spec/')
-          .sub(%r(\Aapp/), 'spec/')
-          .sub(".#{file_extension}", '_spec.rb')
+          .sub("/app/", "/spec/")
+          .sub(%r(\Aapp/), "spec/")
+          .sub(".#{file_extension}", "_spec.rb")
       end
 
       sig { params(pathname: Pathname, file_extension: String, folder: String).returns(Pathname) }
@@ -113,20 +113,20 @@ module Packs
         pathname
           .sub("/#{folder}/", "/spec/#{folder}/")
           .sub(%r(\A#{folder}/), "spec/#{folder}/")
-          .sub(".#{file_extension}", '_spec.rb')
+          .sub(".#{file_extension}", "_spec.rb")
       end
 
       # Maps app/controllers/<namespaces/>*_controller.rb to spec/requests/<namespaces/>*_spec.rb.
       # Returns nil if the path is not a controller path.
       sig { params(pathname: Pathname).returns(T.nilable(Pathname)) }
       def pathname_to_request_spec(pathname)
-        return nil unless pathname.to_s.end_with?('_controller.rb')
+        return nil unless pathname.to_s.end_with?("_controller.rb")
 
         pathname
-          .sub('app/controllers/', 'spec/requests/')
-          .sub('/app/', '/spec/') # if destionation doesn't have controller subdirectory
-          .sub(%r(\Aapp/), 'spec/')
-          .sub(/_controller\.rb\z/, '_spec.rb')
+          .sub("app/controllers/", "spec/requests/")
+          .sub("/app/", "/spec/") # if destionation doesn't have controller subdirectory
+          .sub(%r(\Aapp/), "spec/")
+          .sub(/_controller\.rb\z/, "_spec.rb")
           .cleanpath
       end
 

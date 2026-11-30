@@ -1,16 +1,16 @@
 # typed: strict
 # frozen_string_literal: true
 
-require 'thor'
+require "thor"
 
 module Packs
   class CLI < Thor
     extend T::Sig
 
-    desc 'create packs/your_pack', 'Create pack with name packs/your_pack'
-    option :enforce_dependencies, type: :boolean, default: nil, aliases: :d, banner: 'Enforce dependencies'
-    option :enforce_privacy, type: :boolean, default: true, aliases: :p, banner: 'Enforce privacy'
-    option :enforce_layers, type: :boolean, default: true, aliases: :a, banner: 'Enforce layers'
+    desc "create packs/your_pack", "Create pack with name packs/your_pack"
+    option :enforce_dependencies, type: :boolean, default: nil, aliases: :d, banner: "Enforce dependencies"
+    option :enforce_privacy, type: :boolean, default: true, aliases: :p, banner: "Enforce privacy"
+    option :enforce_layers, type: :boolean, default: true, aliases: :a, banner: "Enforce layers"
     sig { params(pack_name: String).void }
     def create(pack_name)
       Packs.create_pack!(
@@ -22,7 +22,7 @@ module Packs
       exit_successfully
     end
 
-    desc 'add_dependency packs/from_pack packs/to_pack', 'Add packs/to_pack to packs/from_pack/package.yml list of dependencies'
+    desc "add_dependency packs/from_pack packs/to_pack", "Add packs/to_pack to packs/from_pack/package.yml list of dependencies"
     long_desc <<~LONG_DESC
       Use this to add a dependency between packs.
 
@@ -41,7 +41,7 @@ module Packs
     end
 
     POSSIBLE_TYPES = %w(dependency privacy layer).freeze
-    desc 'list_top_violations type [ packs/your_pack ]', 'List the top violations of a specific type for packs/your_pack.'
+    desc "list_top_violations type [ packs/your_pack ]", "List the top violations of a specific type for packs/your_pack."
     long_desc <<~LONG_DESC
       Possible types are: #{POSSIBLE_TYPES.join(', ')}.
 
@@ -53,7 +53,7 @@ module Packs
 
       If no pack name is passed in, this will list out violations across all packs.
     LONG_DESC
-    option :limit, type: :numeric, default: 10, aliases: :l, banner: 'Specify the limit of constants to analyze'
+    option :limit, type: :numeric, default: 10, aliases: :l, banner: "Specify the limit of constants to analyze"
     sig do
       params(
         type: String,
@@ -71,7 +71,7 @@ module Packs
       exit_successfully
     end
 
-    desc 'make_public path/to/file.rb path/to/directory', 'Make files or directories public API'
+    desc "make_public path/to/file.rb path/to/directory", "Make files or directories public API"
     long_desc <<~LONG_DESC
       This moves a file or directory to public API (either the `#{ParsePackwerk::DEFAULT_PUBLIC_PATH}` folder or the pack's specified public path).
 
@@ -83,7 +83,7 @@ module Packs
       exit_successfully
     end
 
-    desc 'move packs/destination_pack path/to/file.rb path/to/directory', 'Move files or directories from one pack to another'
+    desc "move packs/destination_pack path/to/file.rb path/to/directory", "Move files or directories from one pack to another"
     long_desc <<~LONG_DESC
       This is used for moving files into a pack (the pack must already exist).
       Note this works for moving files to packs from the monolith or from other packs.
@@ -99,43 +99,43 @@ module Packs
       exit_successfully
     end
 
-    desc 'lint_package_todo_yml_files', 'Lint `package_todo.yml` files to check for formatting issues'
+    desc "lint_package_todo_yml_files", "Lint `package_todo.yml` files to check for formatting issues"
     sig { void }
     def lint_package_todo_yml_files
       Packs.lint_package_todo_yml_files!
     end
 
-    desc 'lint_package_yml_files [ packs/my_pack packs/my_other_pack ]', 'Lint `package.yml` files'
+    desc "lint_package_yml_files [ packs/my_pack packs/my_other_pack ]", "Lint `package.yml` files"
     sig { params(pack_names: String).void }
     def lint_package_yml_files(*pack_names)
       Packs.lint_package_yml_files!(parse_pack_names(pack_names))
     end
 
-    desc 'validate', 'Run bin/packwerk validate (detects cycles)'
+    desc "validate", "Run bin/packwerk validate (detects cycles)"
     sig { void }
     def validate
       Private.exit_with(Packs.validate)
     end
 
-    desc 'check [ packs/my_pack ]', 'Run bin/packwerk check'
+    desc "check [ packs/my_pack ]", "Run bin/packwerk check"
     sig { params(paths: String).void }
     def check(*paths)
       Private.exit_with(Packs.check(paths))
     end
 
-    desc 'update', 'Run bin/packwerk update-todo'
+    desc "update", "Run bin/packwerk update-todo"
     sig { void }
     def update
       Private.exit_with(Packs.update)
     end
 
-    desc 'get_info [ packs/my_pack packs/my_other_pack ]', 'Get info about size and violations for packs'
+    desc "get_info [ packs/my_pack packs/my_other_pack ]", "Get info about size and violations for packs"
     option :include_date, type: :boolean, default: false, aliases: :d, banner: "Include today's date as part of the data (useful to take snapshots over time)"
-    option :format, type: :string, default: 'detail', aliases: :f, banner: 'Specify the output format (detail, csv)'
-    option :types, type: :string, default: 'privacy,dependency', aliases: :t, banner: 'List of validation types to include (privacy,dependency,layer)'
+    option :format, type: :string, default: "detail", aliases: :f, banner: "Specify the output format (detail, csv)"
+    option :types, type: :string, default: "privacy,dependency", aliases: :t, banner: "List of validation types to include (privacy,dependency,layer)"
     sig { params(pack_names: String).void }
     def get_info(*pack_names)
-      selected_types = options[:types].to_s.downcase.split(',')
+      selected_types = options[:types].to_s.downcase.split(",")
       invalid_types = selected_types - POSSIBLE_TYPES
       raise StandardError, "Invalid type(s): #{invalid_types.join(', ')}. Possible types are: #{POSSIBLE_TYPES.join(', ')}" unless invalid_types.empty?
 
@@ -148,14 +148,14 @@ module Packs
       exit_successfully
     end
 
-    desc 'rename', 'Rename a pack'
+    desc "rename", "Rename a pack"
     sig { void }
     def rename
       puts Private.rename_pack
       exit_successfully
     end
 
-    desc 'move_to_parent packs/child_pack packs/parent_pack', 'Set packs/child_pack as a child of packs/parent_pack'
+    desc "move_to_parent packs/child_pack packs/parent_pack", "Set packs/child_pack as a child of packs/parent_pack"
     sig { params(child_pack_name: String, parent_pack_name: String).void }
     def move_to_parent(child_pack_name, parent_pack_name)
       Packs.move_to_parent!(
@@ -165,7 +165,7 @@ module Packs
       exit_successfully
     end
 
-    desc 'move_to_folder packs/foo some/directory', 'Move packs/foo to the some/directory folder, where some/directory does not contain a package.yml file'
+    desc "move_to_folder packs/foo some/directory", "Move packs/foo to the some/directory folder, where some/directory does not contain a package.yml file"
     sig { params(pack_name: String, destination: String).void }
     def move_to_folder(pack_name, destination)
       Packs.move_to_folder!(
@@ -179,7 +179,7 @@ module Packs
 
     sig { params(pack_names: T::Array[String]).returns(T::Array[Packs::Pack]) }
     def parse_pack_names(pack_names)
-      pack_names.empty? ? Packs.all : pack_names.filter_map { |p| Packs.find(p.delete_suffix('/')) }
+      pack_names.empty? ? Packs.all : pack_names.filter_map { |p| Packs.find(p.delete_suffix("/")) }
     end
 
     sig { void }

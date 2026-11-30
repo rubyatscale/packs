@@ -25,8 +25,8 @@ module Packs
           substitute_references!(file_name, origin_pack, destination_pack)
         end
       else
-        Logging.print('For faster UpdateReferences install ripgrep: https://github.com/BurntSushi/ripgrep/tree/master')
-        Dir.glob('./**/*', File::FNM_DOTMATCH) do |file_name|
+        Logging.print("For faster UpdateReferences install ripgrep: https://github.com/BurntSushi/ripgrep/tree/master")
+        Dir.glob("./**/*", File::FNM_DOTMATCH) do |file_name|
           next if File.directory?(file_name)
 
           substitute_references!(file_name, origin_pack, destination_pack)
@@ -36,7 +36,7 @@ module Packs
 
     sig { returns(T::Boolean) }
     def self.ripgrep_enabled?
-      !!system('which', 'rg', out: File::NULL, err: :out)
+      !!system("which", "rg", out: File::NULL, err: :out)
     end
 
     private
@@ -45,7 +45,7 @@ module Packs
     def substitute_references!(file_name, origin_pack, destination_pack)
       text = File.read(file_name)
       replace = text.gsub(origin_pack, destination_pack)
-      File.open(file_name, 'w') { |file| file.puts replace }
+      File.open(file_name, "w") { |file| file.puts replace }
     end
   end
 end

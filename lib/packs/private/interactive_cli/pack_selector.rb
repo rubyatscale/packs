@@ -8,7 +8,7 @@ module Packs
         extend T::Sig
 
         sig { params(prompt: TTY::Prompt, question_text: String).returns(Packs::Pack) }
-        def self.single_pack_select(prompt, question_text: 'Please use space to select a pack')
+        def self.single_pack_select(prompt, question_text: "Please use space to select a pack")
           packs = Packs.all.to_h { |t| [t.name, t] }
 
           pack_selection = T.let(
@@ -23,7 +23,7 @@ module Packs
 
           while pack_selection.nil?
             prompt.error(
-              'No packs were selected, please select a pack using the space key before pressing enter.'
+              "No packs were selected, please select a pack using the space key before pressing enter."
             )
 
             pack_selection = single_pack_select(prompt, question_text:)
@@ -33,7 +33,7 @@ module Packs
         end
 
         sig { params(prompt: TTY::Prompt, question_text: String).returns(T::Array[Packs::Pack]) }
-        def self.single_or_all_pack_multi_select(prompt, question_text: 'Please use space to select one or more packs')
+        def self.single_or_all_pack_multi_select(prompt, question_text: "Please use space to select one or more packs")
           pack_selection = T.let(
             prompt.multi_select(
               question_text,
@@ -46,7 +46,7 @@ module Packs
 
           while pack_selection.empty?
             prompt.error(
-              'No packs were selected, please select one or more packs using the space key before pressing enter.'
+              "No packs were selected, please select one or more packs using the space key before pressing enter."
             )
 
             pack_selection = single_or_all_pack_multi_select(prompt, question_text:)

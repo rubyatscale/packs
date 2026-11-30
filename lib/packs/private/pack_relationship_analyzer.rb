@@ -28,7 +28,7 @@ module Packs
           to_package_names = [pack_name]
         end
 
-        Logging.section('👋 Hi there') do
+        Logging.section("👋 Hi there") do
           intro = Packs.config.user_event_logger.before_list_top_violations(type, pack_name, limit)
           Logging.print_bold_green(intro)
         end
@@ -62,7 +62,7 @@ module Packs
           percentage_of_total = (count_info[:total_count] * 100.0 / total_pack_violation_count).round(2)
           Logging.print(violated_symbol)
           Logging.print("  - Total Count: #{count_info[:total_count]} (#{percentage_of_total}% of total)")
-          Logging.print('  - By package:')
+          Logging.print("  - By package:")
           count_info[:by_package].sort_by { |client_package_name, count| [-count, client_package_name] }.each do |client_package_name, count|
             Logging.print("    - #{client_package_name}: #{count}")
           end

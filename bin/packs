@@ -2,7 +2,7 @@
 # typed: strict
 # frozen_string_literal: true
 
-require_relative '../lib/packs'
+require_relative "../lib/packs"
 
 if ARGV.empty?
   Packs.start_interactive_mode!

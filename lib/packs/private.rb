@@ -1,17 +1,17 @@
 # typed: strict
 # frozen_string_literal: true
 
-require 'pathname'
-require 'fileutils'
-require 'tmpdir'
-require 'rainbow'
-require 'sorbet-runtime'
+require "pathname"
+require "fileutils"
+require "tmpdir"
+require "rainbow"
+require "sorbet-runtime"
 
-require_relative 'private/file_move_operation'
-require_relative 'private/pack_relationship_analyzer'
-require_relative 'private/interactive_cli'
+require_relative "private/file_move_operation"
+require_relative "private/pack_relationship_analyzer"
+require_relative "private/interactive_cli"
 
-require 'date'
+require "date"
 
 module Packs
   module Private
@@ -23,7 +23,7 @@ module Packs
       # This results in the pack not being found, but when we write the package YML it writes to the same place,
       # causing a behaviorally confusing diff.
       # We ignore trailing slashes as an ergonomic feature to the user.
-      pack_name.delete_suffix('/')
+      pack_name.delete_suffix("/")
     end
 
     sig do
@@ -57,7 +57,7 @@ module Packs
       ).void
     end
     def self.create_pack!(pack_name:, enforce_dependencies:, enforce_privacy:, enforce_layers:, team:)
-      Logging.section('👋 Hi!') do
+      Logging.section("👋 Hi!") do
         intro = Packs.config.user_event_logger.before_create_pack(pack_name)
         Logging.print_bold_green(intro)
       end
@@ -74,7 +74,7 @@ module Packs
       add_public_directory(package) if package.enforce_privacy
       add_readme(package)
 
-      Logging.section('Next steps') do
+      Logging.section("Next steps") do
         next_steps = Packs.config.user_event_logger.after_create_pack(pack_name)
 
         Logging.print_bold_green(next_steps)
@@ -101,7 +101,7 @@ module Packs
       file_move_operations = T.let([], T::Array[Private::FileMoveOperation])
 
       if paths_relative_to_root.any?
-        Logging.section('File Operations') do
+        Logging.section("File Operations") do
           file_paths = paths_relative_to_root.flat_map do |path|
             origin_pathname = Pathname.new(path).cleanpath
             # Note -- we used to `mv` over whole directories, rather than splatting out their contents and merging individual files.
@@ -118,7 +118,7 @@ module Packs
             # Later, if we choose to go back to moving whole directories at a time, it should be a refactor and all tests should still pass
             #
             if origin_pathname.directory?
-              origin_pathname.glob('**/*.*').reject do |origin_path|
+              origin_pathname.glob("**/*.*").reject do |origin_path|
                 origin_path.to_s.include?(ParsePackwerk::PACKAGE_YML_NAME) ||
                   origin_path.to_s.include?(ParsePackwerk::PACKAGE_TODO_YML_NAME)
               end
@@ -199,8 +199,8 @@ module Packs
         new_dependencies = other_package.dependencies.map { |d| d == pack_name ? new_package_name : d }
 
         new_config = other_package.config.dup
-        if new_config['ignored_dependencies']
-          new_config['ignored_dependencies'] = new_config['ignored_dependencies'].map do |d|
+        if new_config["ignored_dependencies"]
+          new_config["ignored_dependencies"] = new_config["ignored_dependencies"].map do |d|
             d == pack_name ? new_package_name : d
           end
         end
@@ -219,12 +219,12 @@ module Packs
         ParsePackwerk.write_package_yml!(new_other_package)
       end
 
-      sorbet_config = Pathname.new('sorbet/config')
+      sorbet_config = Pathname.new("sorbet/config")
       if sorbet_config.exist?
         Packs.replace_in_file(
           file: sorbet_config.to_s,
-          find: package.directory.join('spec'),
-          replace_with: new_package.directory.join('spec')
+          find: package.directory.join("spec"),
+          replace_with: new_package.directory.join("spec")
         )
       end
     end
@@ -293,15 +293,15 @@ module Packs
         new_dependencies = other_package.dependencies.map { |d| d == pack_name ? new_package_name : d }
 
         new_config = other_package.config.dup
-        if new_config['ignored_dependencies']
-          new_config['ignored_dependencies'] = new_config['ignored_dependencies'].map do |d|
+        if new_config["ignored_dependencies"]
+          new_config["ignored_dependencies"] = new_config["ignored_dependencies"].map do |d|
             d == pack_name ? new_package_name : d
           end
         end
 
         if other_package.name == parent_name &&
             !new_dependencies.include?(new_package_name) &&
-            !new_config['ignored_dependencies']&.include?(new_package_name)
+            !new_config["ignored_dependencies"]&.include?(new_package_name)
           new_dependencies += [new_package_name]
         end
 
@@ -319,12 +319,12 @@ module Packs
         ParsePackwerk.write_package_yml!(new_other_package)
       end
 
-      sorbet_config = Pathname.new('sorbet/config')
+      sorbet_config = Pathname.new("sorbet/config")
       if sorbet_config.exist?
         Packs.replace_in_file(
           file: sorbet_config.to_s,
-          find: package.directory.join('spec'),
-          replace_with: new_package.directory.join('spec')
+          find: package.directory.join("spec"),
+          replace_with: new_package.directory.join("spec")
         )
       end
     end
@@ -339,11 +339,11 @@ module Packs
       if paths_relative_to_root.any?
         file_move_operations = T.let([], T::Array[Private::FileMoveOperation])
 
-        Logging.section('File Operations') do
+        Logging.section("File Operations") do
           file_paths = paths_relative_to_root.flat_map do |path|
             origin_pathname = Pathname.new(path).cleanpath
             if origin_pathname.directory?
-              origin_pathname.glob('**/*.*').map(&:to_s)
+              origin_pathname.glob("**/*.*").map(&:to_s)
             else
               path
             end
@@ -447,7 +447,7 @@ module Packs
     def self.add_public_directory(package)
       public_directory = package.directory.join(package.public_path)
 
-      if public_directory.glob('**/**.rb').none?
+      if public_directory.glob("**/**.rb").none?
         FileUtils.mkdir_p(public_directory)
         package_name = package.directory.basename.to_s
         FileUtils.mkdir_p(public_directory.join(package_name))
@@ -458,12 +458,12 @@ module Packs
     def self.add_readme(package)
       pack_directory = package.directory
 
-      if !pack_directory.join('README.md').exist?
+      if !pack_directory.join("README.md").exist?
         readme_md = Packs.config.user_event_logger.on_create_readme(package.name)
-        pack_directory.join('README.md').write(readme_md)
+        pack_directory.join("README.md").write(readme_md)
 
-        if pack_directory.join('README_TODO.md').exist?
-          pack_directory.join('README_TODO.md').delete
+        if pack_directory.join("README_TODO.md").exist?
+          pack_directory.join("README_TODO.md").delete
         end
       end
     end
@@ -489,9 +489,9 @@ module Packs
 
         # TODO: This should probably be `if defined?(CodeOwnership) && CodeOwnership.configured?`
         # but we'll need to add an API to CodeOwnership to do this
-        if Pathname.new('config/code_ownership.yml').exist?
+        if Pathname.new("config/code_ownership.yml").exist?
           config = {
-            'owner' => team.nil? ? 'MyTeam' : team.name,
+            "owner" => team.nil? ? "MyTeam" : team.name,
           }
         else
           config = {}
@@ -511,7 +511,7 @@ module Packs
         ParsePackwerk.write_package_yml!(package)
 
         current_contents = package.yml.read
-        new_contents = current_contents.gsub('MyTeam', 'MyTeam # specify your team here, or delete this key if this package is not owned by one team')
+        new_contents = current_contents.gsub("MyTeam", "MyTeam # specify your team here, or delete this key if this package is not owned by one team")
         package.yml.write(new_contents)
         existing_package = package
       end
@@ -525,7 +525,7 @@ module Packs
       return if @loaded_client_configuration
 
       @loaded_client_configuration = true
-      client_configuration = Pathname.pwd.join('config/packs.rb')
+      client_configuration = Pathname.pwd.join("config/packs.rb")
       require client_configuration.to_s if client_configuration.exist?
     end
 
@@ -564,7 +564,7 @@ module Packs
 
         diff = %x(diff -r #{dir_containing_contents_before}/ #{dir_containing_contents_after}/)
         # For ease of reading, sub out the tmp directory from the diff
-        diff.gsub(dir_containing_contents_before, '').gsub(dir_containing_contents_after, '')
+        diff.gsub(dir_containing_contents_before, "").gsub(dir_containing_contents_after, "")
       ensure
         FileUtils.remove_entry dir_containing_contents_before
         FileUtils.remove_entry dir_containing_contents_after
@@ -608,7 +608,7 @@ module Packs
       ).void
     end
     def self.get_info(packs: Packs.all, format: :detail, types: %i(privacy dependency layer), include_date: false)
-      require 'csv' if format == :csv
+      require "csv" if format == :csv
 
       today = Date.today.iso8601
       violations = {
@@ -639,8 +639,8 @@ module Packs
 
       case format
       when :csv
-        headers = ['Date', 'Pack name', 'Owned by', 'Size', 'Public API']
-        headers.delete('Date') unless include_date
+        headers = ["Date", "Pack name", "Owned by", "Size", "Public API"]
+        headers.delete("Date") unless include_date
         types.each do |type|
           headers << "Inbound #{type} violations"
           headers << "Outbound #{type} violations"
@@ -656,23 +656,23 @@ module Packs
         end
       end
 
-      packs.sort_by { |p| -p.relative_path.glob('**/*.rb').count }.each do |pack|
+      packs.sort_by { |p| -p.relative_path.glob("**/*.rb").count }.each do |pack|
         owner = CodeOwnership.for_package(pack)
 
         row = {
           date: today,
           pack_name: pack.name,
-          owner: owner.nil? ? 'No one' : owner.name,
-          size: pack.relative_path.glob('**/*.rb').count,
+          owner: owner.nil? ? "No one" : owner.name,
+          size: pack.relative_path.glob("**/*.rb").count,
           public_api: pack.relative_path.join(package_by_name[pack.name].public_path),
         }
 
         row.delete(:date) unless include_date
 
         types.each do |type|
-          key = ['inbound', type, 'violations'].join('_').to_sym
+          key = ["inbound", type, "violations"].join("_").to_sym
           row[key] = (violations[:inbound][pack.name] || []).select { _1.type.to_sym == type }.sum { |v| v.files.count }
-          key = ['outbound', type, 'violations'].join('_').to_sym
+          key = ["outbound", type, "violations"].join("_").to_sym
           row[key] = (violations[:outbound][pack.name] || []).select { _1.type.to_sym == type }.sum { |v| v.files.count }
         end
 
@@ -687,9 +687,9 @@ module Packs
           puts "Size: #{row[:size]} ruby files"
           puts "Public API: #{row[:public_api]}"
           types.each do |type|
-            key = ['inbound', type, 'violations'].join('_').to_sym
+            key = ["inbound", type, "violations"].join("_").to_sym
             puts "There are #{row[key]} inbound #{type} violations"
-            key = ['outbound', type, 'violations'].join('_').to_sym
+            key = ["outbound", type, "violations"].join("_").to_sym
             puts "There are #{row[key]} outbound #{type} violations"
           end
         end
@@ -703,7 +703,7 @@ module Packs
       contents_after = Private.get_package_todo_contents
       diff = Private.diff_package_todo_yml(contents_before, contents_after)
 
-      if diff == ''
+      if diff == ""
         # No diff generated by `update-todo`
         exit_with true
       else
@@ -741,11 +741,11 @@ module Packs
         new_config = packwerk_package.config
 
         # Move metadata owner key to top-level
-        existing_owner = new_config['owner'] || new_metadata.delete('owner')
-        new_config['owner'] = existing_owner if !existing_owner.nil?
+        existing_owner = new_config["owner"] || new_metadata.delete("owner")
+        new_config["owner"] = existing_owner if !existing_owner.nil?
 
         if new_metadata.empty?
-          new_config.delete('metadata')
+          new_config.delete("metadata")
         end
 
         new_package = packwerk_package.with(
