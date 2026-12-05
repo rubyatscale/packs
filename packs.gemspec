@@ -23,7 +23,7 @@ Gem::Specification.new do |spec|
 
   spec.required_ruby_version = Gem::Requirement.new(">= 3.3")
   # Specify which files should be added to the gem when it is released.
-  spec.files = Dir["README.md", "lib/**/*", "bin/**/*"]
+  spec.files = Dir["README.md", "lib/**/*"]
 
   # https://guides.rubygems.org/make-your-own-gem/#adding-an-executable
   # and
